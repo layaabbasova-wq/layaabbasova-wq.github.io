@@ -1,0 +1,337 @@
+{
+  "$description": "Working portfolio reference. Cream, cocoa, grape, source font families and the 22px card radius come from the supplied prototype CSS. Component aliases and density modes are the live reference.",
+  "color": {
+    "brand": {
+      "primary": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4235294117647059,
+            0.30196078431372547,
+            0.9647058823529412
+          ],
+          "hex": "#6C4DF6"
+        }
+      }
+    },
+    "neutral": {
+      "canvas": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            0.9725490196078431,
+            0.9254901960784314
+          ],
+          "hex": "#FFF8EC"
+        }
+      },
+      "surface": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hex": "#FFFFFF"
+        }
+      },
+      "ink": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.16862745098039217,
+            0.12941176470588237,
+            0.3137254901960784
+          ],
+          "hex": "#2B2150"
+        }
+      },
+      "muted": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.403921568627451,
+            0.36470588235294116,
+            0.5215686274509804
+          ],
+          "hex": "#675D85"
+        }
+      },
+      "line": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6,
+            0.5254901960784314,
+            0.6549019607843137
+          ],
+          "hex": "#9986A7"
+        }
+      }
+    },
+    "contrast": {
+      "onPrimary": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hex": "#FFFFFF"
+        }
+      },
+      "border": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6,
+            0.5254901960784314,
+            0.6549019607843137
+          ],
+          "hex": "#9986A7"
+        }
+      }
+    },
+    "status": {
+      "error": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.615686274509804,
+            0.1411764705882353,
+            0.1411764705882353
+          ],
+          "hex": "#9D2424"
+        }
+      },
+      "success": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0392156862745098,
+            0.35294117647058826,
+            0.2235294117647059
+          ],
+          "hex": "#0A5A39"
+        }
+      }
+    }
+  },
+  "space": {
+    "4": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      }
+    },
+    "8": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      }
+    },
+    "12": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      }
+    },
+    "16": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "24": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "32": {
+      "$type": "dimension",
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      }
+    }
+  },
+  "radius": {
+    "base": {
+      "$type": "dimension",
+      "$value": {
+        "value": 22,
+        "unit": "px"
+      }
+    },
+    "sharp": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      }
+    },
+    "soft": {
+      "$type": "dimension",
+      "$value": {
+        "value": 28,
+        "unit": "px"
+      }
+    }
+  },
+  "type": {
+    "body": {
+      "$type": "fontFamily",
+      "$value": "Nunito Sans"
+    },
+    "display": {
+      "$type": "fontFamily",
+      "$value": "Fredoka"
+    },
+    "label": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "bodySize": {
+      "$type": "dimension",
+      "$value": {
+        "value": 18,
+        "unit": "px"
+      }
+    },
+    "heading": {
+      "$type": "dimension",
+      "$value": {
+        "value": 28,
+        "unit": "px"
+      }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "$value": 650
+    },
+    "leading": {
+      "$type": "number",
+      "$value": 1.5
+    }
+  },
+  "size": {
+    "control": {
+      "$type": "dimension",
+      "$value": {
+        "value": 52,
+        "unit": "px"
+      }
+    },
+    "compactControl": {
+      "$type": "dimension",
+      "$value": {
+        "value": 44,
+        "unit": "px"
+      }
+    }
+  },
+  "semantic": {
+    "background": {
+      "$value": "{color.neutral.canvas}"
+    },
+    "surface": {
+      "$value": "{color.neutral.surface}"
+    },
+    "text": {
+      "$value": "{color.neutral.ink}"
+    },
+    "muted": {
+      "$value": "{color.neutral.muted}"
+    },
+    "border": {
+      "$value": "{color.contrast.border}"
+    },
+    "action": {
+      "$value": "{color.brand.primary}"
+    },
+    "onAction": {
+      "$value": "{color.contrast.onPrimary}"
+    },
+    "error": {
+      "$value": "{color.status.error}"
+    },
+    "success": {
+      "$value": "{color.status.success}"
+    },
+    "controlRadius": {
+      "$value": "{radius.base}"
+    },
+    "controlHeight": {
+      "$value": "{size.control}"
+    },
+    "controlGap": {
+      "$value": "{space.16}"
+    }
+  },
+  "component": {
+    "button": {
+      "background": {
+        "$value": "{semantic.action}"
+      },
+      "label": {
+        "$value": "{semantic.onAction}"
+      },
+      "radius": {
+        "$value": "{semantic.controlRadius}"
+      },
+      "height": {
+        "$value": "{semantic.controlHeight}"
+      }
+    },
+    "field": {
+      "background": {
+        "$value": "{semantic.surface}"
+      },
+      "text": {
+        "$value": "{semantic.text}"
+      },
+      "border": {
+        "$value": "{semantic.border}"
+      },
+      "error": {
+        "$value": "{semantic.error}"
+      },
+      "radius": {
+        "$value": "{semantic.controlRadius}"
+      }
+    },
+    "choice": {
+      "selected": {
+        "$value": "{semantic.action}"
+      },
+      "label": {
+        "$value": "{semantic.onAction}"
+      },
+      "radius": {
+        "$value": "{semantic.controlRadius}"
+      }
+    }
+  }
+}

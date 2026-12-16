@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#202020">
+  <title>Nina Miler — Jewellery prototype</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../../prototype-accessibility.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="demo-strip"><span>Interactive prototype · sample prices</span><a href="../../ninamiler.html" target="_top">Back to case study ↗</a></div>
+  <header id="header"></header>
+  <main id="main" tabindex="-1"></main>
+  <footer id="footer"></footer>
+  <nav id="mobile-nav" aria-label="Quick links"></nav>
+  <dialog id="bag-dialog" aria-labelledby="bag-title"><div id="bag-content"></div></dialog>
+  <dialog id="menu-dialog" aria-labelledby="menu-title">
+    <div class="dialog-heading"><h2 id="menu-title">Explore Nina Miler</h2><button class="icon-button" data-action="close-menu" aria-label="Close menu">×</button></div>
+    <div id="menu-content"></div>
+  </dialog>
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+</body>
+</html>

@@ -1,0 +1,337 @@
+{
+  "$description": "Working portfolio reference. The background, surface, lime, text, status colours and 18px radius come from the supplied prototype CSS. Component aliases and density modes are the working reference.",
+  "color": {
+    "brand": {
+      "primary": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7843137254901961,
+            0.9490196078431372,
+            0.22745098039215686
+          ],
+          "hex": "#C8F23A"
+        }
+      }
+    },
+    "neutral": {
+      "canvas": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9372549019607843,
+            0.9450980392156862,
+            0.9254901960784314
+          ],
+          "hex": "#EFF1EC"
+        }
+      },
+      "surface": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hex": "#FFFFFF"
+        }
+      },
+      "ink": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.050980392156862744,
+            0.07058823529411765,
+            0.058823529411764705
+          ],
+          "hex": "#0D120F"
+        }
+      },
+      "muted": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.2901960784313726,
+            0.32941176470588235,
+            0.3058823529411765
+          ],
+          "hex": "#4A544E"
+        }
+      },
+      "line": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4470588235294118,
+            0.5058823529411764,
+            0.4627450980392157
+          ],
+          "hex": "#728176"
+        }
+      }
+    },
+    "contrast": {
+      "onPrimary": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.050980392156862744,
+            0.07058823529411765,
+            0.058823529411764705
+          ],
+          "hex": "#0D120F"
+        }
+      },
+      "border": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4470588235294118,
+            0.5058823529411764,
+            0.4627450980392157
+          ],
+          "hex": "#728176"
+        }
+      }
+    },
+    "status": {
+      "error": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6392156862745098,
+            0.14901960784313725,
+            0.1803921568627451
+          ],
+          "hex": "#A3262E"
+        }
+      },
+      "success": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.09019607843137255,
+            0.4196078431372549,
+            0.22745098039215686
+          ],
+          "hex": "#176B3A"
+        }
+      }
+    }
+  },
+  "space": {
+    "4": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      }
+    },
+    "8": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      }
+    },
+    "12": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      }
+    },
+    "16": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "24": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "32": {
+      "$type": "dimension",
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      }
+    }
+  },
+  "radius": {
+    "base": {
+      "$type": "dimension",
+      "$value": {
+        "value": 18,
+        "unit": "px"
+      }
+    },
+    "sharp": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      }
+    },
+    "soft": {
+      "$type": "dimension",
+      "$value": {
+        "value": 28,
+        "unit": "px"
+      }
+    }
+  },
+  "type": {
+    "body": {
+      "$type": "fontFamily",
+      "$value": "Geist"
+    },
+    "display": {
+      "$type": "fontFamily",
+      "$value": "Bricolage Grotesque"
+    },
+    "label": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "bodySize": {
+      "$type": "dimension",
+      "$value": {
+        "value": 18,
+        "unit": "px"
+      }
+    },
+    "heading": {
+      "$type": "dimension",
+      "$value": {
+        "value": 28,
+        "unit": "px"
+      }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "$value": 650
+    },
+    "leading": {
+      "$type": "number",
+      "$value": 1.5
+    }
+  },
+  "size": {
+    "control": {
+      "$type": "dimension",
+      "$value": {
+        "value": 52,
+        "unit": "px"
+      }
+    },
+    "compactControl": {
+      "$type": "dimension",
+      "$value": {
+        "value": 44,
+        "unit": "px"
+      }
+    }
+  },
+  "semantic": {
+    "background": {
+      "$value": "{color.neutral.canvas}"
+    },
+    "surface": {
+      "$value": "{color.neutral.surface}"
+    },
+    "text": {
+      "$value": "{color.neutral.ink}"
+    },
+    "muted": {
+      "$value": "{color.neutral.muted}"
+    },
+    "border": {
+      "$value": "{color.contrast.border}"
+    },
+    "action": {
+      "$value": "{color.brand.primary}"
+    },
+    "onAction": {
+      "$value": "{color.contrast.onPrimary}"
+    },
+    "error": {
+      "$value": "{color.status.error}"
+    },
+    "success": {
+      "$value": "{color.status.success}"
+    },
+    "controlRadius": {
+      "$value": "{radius.base}"
+    },
+    "controlHeight": {
+      "$value": "{size.control}"
+    },
+    "controlGap": {
+      "$value": "{space.16}"
+    }
+  },
+  "component": {
+    "button": {
+      "background": {
+        "$value": "{semantic.action}"
+      },
+      "label": {
+        "$value": "{semantic.onAction}"
+      },
+      "radius": {
+        "$value": "{semantic.controlRadius}"
+      },
+      "height": {
+        "$value": "{semantic.controlHeight}"
+      }
+    },
+    "field": {
+      "background": {
+        "$value": "{semantic.surface}"
+      },
+      "text": {
+        "$value": "{semantic.text}"
+      },
+      "border": {
+        "$value": "{semantic.border}"
+      },
+      "error": {
+        "$value": "{semantic.error}"
+      },
+      "radius": {
+        "$value": "{semantic.controlRadius}"
+      }
+    },
+    "choice": {
+      "selected": {
+        "$value": "{semantic.action}"
+      },
+      "label": {
+        "$value": "{semantic.onAction}"
+      },
+      "radius": {
+        "$value": "{semantic.controlRadius}"
+      }
+    }
+  }
+}

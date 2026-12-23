@@ -692,3 +692,12 @@ body:has(.email-chooser[open]) {
     color: var(--muted);
   }
 }
+
+/* Role facts at the top of a case study */
+.case-role{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 32px;margin:28px 0 0;padding-top:20px;border-top:1px solid var(--line)}
+.case-role dt{font-size:14px;line-height:1.6;color:var(--muted)}
+.case-role dd{margin:2px 0 0;font-size:16px;line-height:1.5;font-weight:600;color:var(--ink);text-wrap:balance}
+.case-role-wide{grid-column:span 2}
+.case-role-wide dd{max-width:64ch;text-wrap:pretty}
+@media(max-width:900px){.case-role{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.case-role{grid-template-columns:1fr;gap:14px}.case-role-wide{grid-column:auto}}

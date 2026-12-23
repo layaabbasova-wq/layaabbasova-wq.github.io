@@ -701,3 +701,6 @@ body:has(.email-chooser[open]) {
 .case-role-wide dd{max-width:64ch;text-wrap:pretty}
 @media(max-width:900px){.case-role{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.case-role{grid-template-columns:1fr;gap:14px}.case-role-wide{grid-column:auto}}
+
+/* Keep the profile links together under the logo on phones */
+@media(max-width:520px){.footer-identity .footer-signature{flex-basis:100%}}

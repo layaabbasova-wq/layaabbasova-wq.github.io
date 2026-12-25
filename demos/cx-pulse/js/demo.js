@@ -63,10 +63,10 @@
       return '<li><button type="button" class="who" data-id="' + p.id + '" aria-pressed="' + on + '">' + face(p, done, on) +
         '<span class="who-label"><b>' + esc(p.name) + "</b><small>" + (done ? "Fixed" : cost(p) + " a year") + "</small></span></button></li>";
     }).join("");
-    all(".who").forEach(function (b) {
+    all("#crowd .who").forEach(function (b) {
       b.addEventListener("click", function () {
         s.picked = b.getAttribute("data-id"); save();
-        all(".who").forEach(function (o) {
+        all("#crowd .who").forEach(function (o) {
           var on = o === b, svg = o.querySelector(".face");
           o.setAttribute("aria-pressed", String(on));
           if (on) svg.setAttribute("data-active", ""); else svg.removeAttribute("data-active");
@@ -76,25 +76,26 @@
     });
     paintSay();
   }
-  /* The speech bubble hangs above the chosen character, and its tail reaches the character's head. */
+  var TAIL = '<svg class="say-tail" viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H60L22 100Z" fill="#fff"/></svg>';
   function paintSay() {
     var p = CX.byId(s.picked), done = s.fixed[p.id];
     $("say").innerHTML = "<p>“" + esc(done ? done.note : p.quote) + '”</p><div class="say-row">' +
       (done ? "<span>" + esc(done.team) + " team fixed it</span>"
-        : '<button type="button" class="btn" id="fix-this">Fix this ' + (open().length === CX.PROBLEMS.length ? "first" : "next") + "</button><span>" + effort(p) + "</span>") +
-      '</div><svg class="say-tail" viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H60L22 100Z" fill="#fff"/></svg>';
+        : '<button type="button" class="btn" id="fix-this">Fix this ' + (open().length === CX.PROBLEMS.length ? "first" : "next") + "</button><span>" + effort(p) + "</span>") + "</div>" + TAIL;
     if (!done) $("fix-this").addEventListener("click", function () { toDetail = true; go("workspace"); });
-    placeSay();
+    place($("say"));
   }
-  function placeSay() {
-    var box = $("say"), svg = document.querySelector(".who[aria-pressed=true] .face");
-    if (!svg || s.view !== "overview") return;
-    var area = box.parentNode.getBoundingClientRect(), head = svg.getBoundingClientRect(), wide = box.offsetWidth;
+  /* The speech bubble hangs above the chosen character, and its tail reaches the character's head. */
+  function place(box) {
+    var svg = box.parentNode.querySelector(".who[aria-pressed=true] .face"), wide = box.offsetWidth;
+    if (!svg || !wide) return;
+    var area = box.parentNode.getBoundingClientRect(), head = svg.getBoundingClientRect();
     var middle = head.left + head.width / 2 - area.left, left = Math.max(0, Math.min(area.width - wide, middle - wide * 0.3));
     box.style.setProperty("--left", left + "px");
     box.style.setProperty("--tail-x", (middle - left) + "px");
     box.style.setProperty("--tail", Math.max(18, head.top - box.getBoundingClientRect().bottom + 2) + "px");
   }
+  function placeSays() { place($("say")); place($("study-say")); }
 
   /* ---------- Workspace ---------- */
   var toDetail = false;                  // on a phone, "Fix this first" and a sent report skip the list and open the problem itself
@@ -233,44 +234,105 @@
   });
 
   /* ---------- Plans ---------- */
-  function paintFinder() {
-    var vol = +$("f-vol").value, hours = +$("f-hrs").value, rate = +$("f-rate").value, cut = +$("f-cut").value;
-    var plan = CX.PLANS.filter(function (p) { return vol <= p.limit; })[0], saved = hours * 52 / 12 * rate * cut / 100, net = saved - plan.monthly;
-    $("f-vol-out").textContent = vol.toLocaleString("en-US");
-    $("f-hrs-out").textContent = hours; $("f-rate-out").textContent = usd(rate); $("f-cut-out").textContent = cut + "%";
-    $("f-plan").textContent = plan.name + " fits";
-    $("f-cost").textContent = (plan.limit === Infinity ? "from " : "") + usd(plan.monthly) + " a month";
-    $("f-saved").textContent = usd(saved) + " a month";
-    $("f-net").textContent = (net < 0 ? "−" : "+") + usd(Math.abs(net)) + " a month";
-    put("f-verdict", net >= 0 ? "The time your team saves pays for the plan."
-      : "Saved time alone does not pay for the plan. The rest has to come from customers who stay because the right problem was fixed.");
+  /* Firefox fills a slider by itself. Other browsers read --fill. */
+  function fill(r) { r.style.setProperty("--fill", (r.value - r.min) / (r.max - r.min) * 100 + "%"); }
+  document.addEventListener("input", function (e) { if (e.target.type === "range") fill(e.target); });
+  /* The slider steps through round numbers. A crowd of complaints, one face for every 1,000 reviews,
+     walks into the plan that has room for it. */
+  var STOPS = [1000, 2000, 3000, 4000, 5000, 6000, 8000, 10000, 12000, 15000, 20000, 25000, 30000, 40000];
+  var MIX = "pay fees support alerts kyc fees support pay alerts fees kyc support alerts".split(" ").map(CX.byId);
+  function plan() { return CX.PLANS.filter(function (p) { return STOPS[$("f-vol").value] <= p.limit; })[0]; }
+  function paintPlans() {
+    var fits = plan(), number = STOPS[$("f-vol").value].toLocaleString("en-US"), faces = STOPS[$("f-vol").value] / 1000, mob = $("mob");
+    $("f-vol-out").textContent = number;
+    $("f-vol").setAttribute("aria-valuetext", number + " reviews a month");
+    all(".plan").forEach(function (el) {
+      var on = el.getAttribute("data-plan") === fits.name;
+      el.classList.toggle("is-open", on); el.querySelector("button").setAttribute("aria-pressed", String(on));
+      if (on && !el.contains($("room"))) el.appendChild($("room"));
+    });
+    while (mob.children.length > faces) mob.removeChild(mob.lastChild);
+    while (mob.children.length < faces) mob.insertAdjacentHTML("beforeend", draw(MIX[mob.children.length % MIX.length]));
+    put("f-plan", fits.name + " fits " + number + " reviews a month.");
+    paintBalance();
   }
+  $("f-vol").addEventListener("input", paintPlans);
+  all(".plan").forEach(function (el) {
+    el.querySelector("button").addEventListener("click", function () {
+      if (el.classList.contains("is-open")) return;
+      $("f-vol").value = el.getAttribute("data-stop"); fill($("f-vol")); paintPlans();
+    });
+  });
+  /* The plan's price against the time a team saves. The heavier side goes down, and the size of both
+     follows the dollars. The clock smiles when saved time pays for the plan. */
+  function paintBalance() {
+    var fits = plan(), hours = +$("f-hrs").value, rate = +$("f-rate").value, cut = +$("f-cut").value;
+    var saved = hours * 52 / 12 * rate * cut / 100, net = saved - fits.monthly, unit = 22200 / Math.max(saved, fits.monthly);
+    var tilt = 12 * Math.tanh(3 * net / (saved + fits.monthly)), c = Math.sqrt(saved * unit / Math.PI) / 97, w = Math.sqrt(fits.monthly * unit / 13400);
+    var stand = function (x, half, tall, k) { return '<g transform="translate(' + (x - half * k).toFixed(1) + " " + (316 - tall * k).toFixed(1) + ") scale(" + k.toFixed(3) + ')">'; };
+    $("balance").innerHTML = '<svg viewBox="0 84 640 312"><path d="M320 326l46 66h-92z" fill="#FFCC47" stroke="#FFCC47" stroke-width="10" stroke-linejoin="round"/><g transform="rotate(' + tilt.toFixed(2) + ' 320 326)"><rect x="50" y="316" width="540" height="16" rx="8" fill="#1A1238"/>' +
+      stand(160, 75, 160, w) + '<circle cx="75" cy="20" r="15" fill="none" stroke="#1A1238" stroke-width="10"/><path d="M40 36h70a8 8 0 0 1 8 6l28 106a10 10 0 0 1-10 12H14a10 10 0 0 1-10-12L32 42a8 8 0 0 1 8-6z" fill="#1A1238"/><text x="75" y="122" fill="#fff" font-size="68" font-weight="700" text-anchor="middle">$</text></g>' +
+      stand(480, 110, 232, c) + window.CXFaces.clock(net >= 0) + "</g></g></svg>";
+    $("f-hrs-out").textContent = hours; $("f-rate-out").textContent = usd(rate); $("f-cut-out").textContent = cut + "%";
+    $("f-name").textContent = fits.name + " plan";
+    $("f-cost").textContent = (fits.limit === Infinity ? "from " : "") + usd(fits.monthly) + " a month";
+    $("f-saved").textContent = usd(saved) + " a month";
+    put("f-verdict", net >= 0 ? "Yes. The saved time is worth " + usd(net) + " a month more than the plan."
+      : "Not with saved time alone. The plan costs " + usd(-net) + " a month more. The rest has to come from customers who stay because the right problem was fixed.");
+  }
+  ["f-hrs", "f-rate", "f-cut"].forEach(function (id) { $(id).addEventListener("input", paintBalance); });
   /* Profit from one Growth customer after some months: $549 a month at an 80% margin, minus $4,500 to
      win them, when 20% of customers leave every year. */
   var KEEP = Math.pow(0.8, 1 / 12);
   function earned(m) { return 549 * 0.8 * (1 - Math.pow(KEEP, m)) / (1 - KEEP) - 4500; }
   function signed(n) { return (n < 0 ? "−" : "+") + usd(Math.abs(n)); }
-  function paintCurve() {
-    var box = $("curve"), W = box.clientWidth, H = 250, L = 46, R = 12, T = 12, B = 30, month = +$("f-month").value, small = W < 460;
+  /* The ground is zero. The coin starts deep below it and climbs out when the customer is paid back. */
+  function paintClimb() {
+    var W = $("hill").clientWidth, H = $("hill").clientHeight, small = window.innerWidth < 900, month = +$("f-month").value;
     if (!W) return;
-    var x = function (m) { return L + m / 24 * (W - L - R); }, y = function (v) { return T + (5000 - v) / 10000 * (H - T - B); };
-    var d = "", back = 0;
+    var band = small ? 58 : 92, edge = parseFloat(window.getComputedStyle($("climb-title").parentNode)[small ? "paddingLeft" : "left"]);
+    var L = edge + band / 2, top = small ? 108 : 132, u = (H - top - (small ? 92 : 112)) / (4500 + earned(24)), zero = top + earned(24) * u;
+    var x = function (m) { return L + m / 24 * (W - 2 * L); }, y = function (v) { return zero - v * u; }, d = "", back = 0;
     for (var m = 0; m <= 24; m += 0.5) d += (m ? "L" : "M") + x(m).toFixed(1) + " " + y(earned(m)).toFixed(1);
     while (earned(back) < 0) back += 0.05;
-    box.innerHTML = '<svg width="' + W + '" height="' + H + '" role="img" aria-label="Profit from one Growth customer over 24 months. It starts at minus $4,500, reaches zero after about ' + Math.round(back) + " months and ends at " + signed(earned(24)) + '.">' +
-      [[5000, "$5k"], [0, "$0"], [-5000, "−$5k"]].map(function (g) { return '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(g[0]) + '" y2="' + y(g[0]) + '" class="' + (g[0] ? "grid" : "zero") + '"/><text x="' + (L - 10) + '" y="' + (y(g[0]) + 5) + '" text-anchor="end">' + g[1] + "</text>"; }).join("") +
-      (small ? [0, 12, 24] : [0, 6, 12, 18, 24]).map(function (n) { return '<text x="' + x(n) + '" y="' + (H - 6) + '" text-anchor="' + (n === 24 ? "end" : "middle") + '">' + (n === 24 ? "24 months" : n) + "</text>"; }).join("") +
-      '<line class="cross" x1="' + x(month) + '" x2="' + x(month) + '" y1="' + T + '" y2="' + (H - B) + '"/><path d="' + d + '" class="curve-line"/>' +
-      '<circle cx="' + x(back) + '" cy="' + y(0) + '" r="6" class="curve-back"/><text class="curve-note" x="' + (x(back) + 12) + '" y="' + (y(0) + 24) + '">' + (small ? "Month " : "Paid back in month ") + Math.round(back) + '</text><circle cx="' + x(month) + '" cy="' + y(earned(month)) + '" r="7" class="curve-now"/></svg>';
-    $("f-month-label").textContent = "After " + month + (month === 1 ? " month" : " months");
-    $("f-month-out").textContent = signed(earned(month));
+    var road = function (side, colour, dash) { return '<g clip-path="url(#' + side + ')" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '" stroke="' + colour + '" stroke-width="' + band + '"/><path d="' + d + '" stroke="' + dash + '" stroke-width="3" stroke-dasharray="1 12"/></g>'; };
+    var pole = x(back) - band / 2 - (small ? 9 : 20), high = small ? 40 : 92, flag = small ? 92 : 116;
+    var note = function (tx, ty, text, colour, anchor) { return '<text x="' + tx + '" y="' + ty + '" fill="' + colour + '" text-anchor="' + anchor + '">' + text + "</text>"; };
+    $("ground").innerHTML = '<svg width="' + W + '" height="' + H + '"><defs><clipPath id="over"><rect width="' + W + '" height="' + zero + '"/></clipPath><clipPath id="under"><rect y="' + zero + '" width="' + W + '" height="' + (H - zero) + '"/></clipPath></defs>' +
+      '<rect y="' + zero + '" width="' + W + '" height="' + (H - zero) + '" fill="#1A1238"/>' + road("over", "#fff", "#1A1238") + road("under", "#43366F", "#fff") +
+      '<path d="M' + pole + " " + zero + "v-" + high + '" stroke="#1A1238" stroke-width="6" stroke-linecap="round"/><path d="M' + pole + " " + (zero - high) + "h-" + flag + "l12 17-12 17h" + flag + 'z" fill="#17B26A" stroke="#17B26A" stroke-width="4" stroke-linejoin="round"/>' +
+      note(pole - 10, zero - high + 23, "Paid back", "#1A1238", "end") + (month > (small ? 5 : 3) ? note(L + band * 0.72, y(-4500) + (small ? 26 : 46), signed(-4500), "#fff", "start") : "") +
+      (month < (small ? 17 : 19) ? note(x(24) - band * 0.7, y(earned(24)) - band * 0.42, signed(earned(24)), "#1A1238", "end") : "") +
+      (W < 380 ? [0, 6, 12, 24] : [0, 6, 12, 18, 24]).map(function (n) { return note(n === 24 ? x(n) + band / 2 : n ? x(n) : x(0) - band / 2, H - (small ? 14 : 22), n === 24 ? "24 months" : n || "Start", "#CFC8E2", n === 24 ? "end" : n ? "middle" : "start"); }).join("") + "</svg>";
+    var value = earned(month), spent = value < 0, below = spent && month > (small ? 3 : 5), tag, after = "after " + month + (month === 1 ? " month" : " months");
+    $("climber").innerHTML = draw(CX.byId("fees"), !spent) + "<p><b>" + signed(value) + "</b>" + (month ? after : "at the start") + "</p>";
+    tag = $("climber").querySelector("p");
+    $("climber").style.left = x(month) + "px"; $("climber").style.top = y(value) + "px";
+    $("climber").style.setProperty("--coin", (small ? 54 : 84) + "px");
+    tag.style.setProperty("--lift", below ? (small ? 38 : 60) + "px" : "calc(-100% - " + (small ? 36 : 54) + "px)");
+    var half = tag.offsetWidth / 2, room = small ? 8 : 16;
+    tag.style.setProperty("--shift", Math.max(room + half - x(month), Math.min(0, W - room - half - x(month))) + "px");
+    $("f-month").style.left = L - 45 + "px"; $("f-month").style.width = W - 2 * L + 90 + "px";     // the hidden knob is 90px wide and sits on the coin
+    $("f-month").setAttribute("aria-valuetext", signed(value) + " " + (month ? after : "at the start"));
   }
-  $("f-month").addEventListener("input", paintCurve);
-  $("curve").addEventListener("pointermove", function (e) {
-    var box = this.getBoundingClientRect(), m = Math.round((e.clientX - box.left - 46) / (box.width - 58) * 24);
-    if (m >= 0 && m <= 24) { $("f-month").value = m; paintCurve(); }
-  });
-  ["f-vol", "f-hrs", "f-rate", "f-cut"].forEach(function (id) { $(id).addEventListener("input", paintFinder); });
+  $("f-month").addEventListener("input", paintClimb);
+
+  /* ---------- Research ---------- */
+  function wake(id, hop) {
+    var t = CX.STUDIES.filter(function (x) { return x.id === id; })[0];
+    all("#studies .who").forEach(function (b) {
+      var on = b.getAttribute("data-id") === id, face = b.querySelector(".face");
+      b.setAttribute("aria-pressed", String(on)); face.classList.toggle("is-awake", on); face.classList.toggle("jump", on && !!hop);
+    });
+    $("study-say").innerHTML = "<p>" + esc(t.asks) + '</p><p class="how">' + esc(t.how) + "</p>" + TAIL;
+    place($("study-say"));
+  }
+  $("studies").innerHTML = CX.STUDIES.map(function (t) {
+    return '<li><button type="button" class="who" data-id="' + t.id + '">' + window.CXFaces.study(t.id, false) + '<span class="who-label"><b>' + esc(t.name) + "</b><small>" + esc(t.people) + "</small></span></button></li>";
+  }).join("");
+  all("#studies .who").forEach(function (b) { b.addEventListener("click", function () { wake(b.getAttribute("data-id"), true); }); });
+  all("[data-study]").forEach(function (el) { el.insertAdjacentHTML("afterbegin", window.CXFaces.study(el.getAttribute("data-study"), false)); });
+  wake("customers");
 
   /* ---------- Contact ---------- */
   $("contact-form").addEventListener("submit", function (e) {
@@ -305,7 +367,11 @@
     if (s.view === "workspace") { paintWorkspace(); paintLoss(); }
     if (s.view === "reply") paintReply();
     if (s.view === "customer") paintCustomer();
-    if (s.view === "plans") paintCurve();
+    if (s.view === "plans") paintClimb();
+    if (s.view === "research") place($("study-say"));
+    /* The browser bar takes the colour of the page. */
+    var ground = window.getComputedStyle(document.querySelector(".bar")).backgroundColor;
+    document.querySelector("meta[name=theme-color]").content = ground === "rgba(0, 0, 0, 0)" ? window.getComputedStyle(document.body).backgroundColor : ground;
     paintFoot(); fitFrame();
   }
   function go(view, message, fromHistory) {
@@ -358,34 +424,34 @@
   /* ---------- Start ---------- */
   all("[name=sort]").forEach(function (r) { r.checked = r.value === s.sort; r.addEventListener("change", function () { s.sort = r.value; save(); paintRows(); }); });
   [["a-value", "value"], ["a-leave", "leave"]].forEach(function (x) {
-    var input = $(x[0]), show = function () { input.value = s[x[1]]; $(x[0] + "-out").textContent = s[x[1]] + "%"; };
+    var input = $(x[0]), show = function () { input.value = s[x[1]]; fill(input); $(x[0] + "-out").textContent = s[x[1]] + "%"; };
     show();
     input.addEventListener("input", function () { s[x[1]] = +input.value; save(); show(); paintCosts(); paintRows(); paintMap(); paintDetail(); shown = null; paintLoss(); });
   });
-  $("open-costs").addEventListener("click", function () {
-    var box = $("costs"), fitted = document.documentElement.classList.contains("is-fitted");
-    /* In the case page on a phone, the frame is taller than the screen, so the dialog opens next to its button. */
-    box.style.marginTop = fitted ? Math.max(16, this.getBoundingClientRect().top - 90) + "px" : "";
+  function openBox(box, button) {
+    var fitted = document.documentElement.classList.contains("is-fitted");
+    /* In the case page on a phone, the frame is taller than the screen, so a dialog opens next to its button. */
+    box.style.marginTop = fitted ? Math.max(16, button.getBoundingClientRect().top - 90) + "px" : "";
     box.style.maxHeight = fitted ? window.parent.innerHeight - 32 + "px" : "";
-    paintCosts(); box.showModal();
+    box.showModal();
     if (!frame) return;
     /* The case page scrolls if a part of the dialog is outside the screen. */
     var d = box.getBoundingClientRect(), top = frame.getBoundingClientRect().top + d.top - 16, below = top + d.height + 32 - window.parent.innerHeight;
     window.parent.scrollBy({ top: top < 0 || below > top ? top : Math.max(0, below), behavior: still.matches ? "auto" : "smooth" });
-  });
-  $("costs").addEventListener("click", function (e) { if (e.target === this) this.close(); });
+  }
+  $("open-costs").addEventListener("click", function () { paintCosts(); openBox($("costs"), this); });
+  $("open-sums").addEventListener("click", function () { openBox($("sums"), this); });
+  all("dialog").forEach(function (box) { box.addEventListener("click", function (e) { if (e.target === box) box.close(); }); });
   $("restart").addEventListener("click", function () {
-    s = fresh(); shown = null; $("a-value").value = $("a-leave").value = 100; $("a-value-out").textContent = $("a-leave-out").textContent = "100%"; $("report-done").hidden = true;
+    s = fresh(); shown = null; $("a-value").value = $("a-leave").value = 100; fill($("a-value")); fill($("a-leave")); $("a-value-out").textContent = $("a-leave-out").textContent = "100%"; $("report-done").hidden = true;
     all("[name=sort]").forEach(function (r) { r.checked = r.value === s.sort; });
     go("overview", "The demo starts again.");
   });
-  window.addEventListener("resize", function () { placeSay(); if (s.view === "plans") paintCurve(); fitFrame(); });
-  /* On a phone the tables turn into lists, and every value brings its column name along. */
-  all(".wide").forEach(function (t) { var names = all("thead th", t).map(function (th) { return th.textContent; }); all("tbody tr", t).forEach(function (tr) { all("td", tr).forEach(function (td, i) { td.setAttribute("data-label", names[i + 1]); }); }); });
+  window.addEventListener("resize", function () { placeSays(); paintClimb(); fitFrame(); });
   if (window.ResizeObserver) new ResizeObserver(fitFrame).observe(document.body);
   var asked = embedded ? null : fromHash();
   if (asked && asked !== s.view && (asked !== "reply" || s.fixed[s.picked])) s.view = asked;
-  paintFinder(); render();
+  all("input[type=range]").forEach(fill); paintPlans(); render();
   if (s.view === "reply") cheer();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { placeSay(); fitFrame(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { placeSays(); paintClimb(); fitFrame(); });
 })();

@@ -52,9 +52,19 @@
     { name: "Scale", monthly: 2000, limit: Infinity }        // from $24,000 a year
   ];
 
+  /* The planned studies: what each one asks, who takes part and how. None has been run yet. */
+  var STUDIES = [
+    { id: "audit", name: "Competitor audit", people: "4 to 5 platforms", asks: "Where are teams underserved today?", how: "Features and prices of Qualtrics, Medallia, Thematic and Chattermill." },
+    { id: "business", name: "Business interviews", people: "6 to 8 managers", asks: "How do reviews become decisions, and what blocks them?", how: "6 to 8 customer, product and support managers. 35 minutes each, about a recent decision." },
+    { id: "customers", name: "Customer interviews", people: "8 to 10 people", asks: "Why do people write, and why do they stop?", how: "8 to 10 people who complained in the last six months. 30 minutes each." },
+    { id: "survey", name: "Survey", people: "60 to 100 people", asks: "Do people trust that someone reads their feedback? Would they write again? What price is fair?", how: "60 to 100 customers and as many companies as possible. 10 questions for customers, 4 about price for companies." },
+    { id: "demo", name: "Demo test", people: "10 people", asks: "Do people finish the tasks and understand the status?", how: "5 business users and 5 customers. Guided tasks on both sides and a usability questionnaire." },
+    { id: "measure", name: "Measurement plan", people: "No participants", asks: "How do we measure value on both sides?", how: "A list of what to track after launch." }
+  ];
+
   function money(n) { return n >= 1000 ? "$" + Math.round(n / 1000) + "k" : "$" + Math.round(n); }
   function byId(id) { return PROBLEMS.filter(function (p) { return p.id === id; })[0]; }
   function loss(p) { return Math.round(p.customers * p.value * p.leave); }
 
-  window.CX = { PROBLEMS: PROBLEMS, TEAMS: TEAMS, REVIEWS: REVIEWS, MINE: MINE, PLANS: PLANS, FIRST: "fees", loss: loss, money: money, byId: byId };
+  window.CX = { PROBLEMS: PROBLEMS, TEAMS: TEAMS, REVIEWS: REVIEWS, MINE: MINE, PLANS: PLANS, STUDIES: STUDIES, FIRST: "fees", loss: loss, money: money, byId: byId };
 })();

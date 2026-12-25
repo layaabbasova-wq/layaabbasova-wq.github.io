@@ -20,14 +20,15 @@
 
   /* ---------- State ---------- */
   function fresh() {
-    return { view: "overview", picked: CX.FIRST, value: 100, leave: 100, team: {}, draft: {}, fixed: {}, log: [],
+    return { view: "overview", picked: CX.FIRST, value: 100, leave: 100, team: {}, draft: {}, fixed: {}, answers: {}, log: [],
       reports: CX.MINE.map(function (r) { return { problem: r.problem, text: r.text, state: r.state }; }) };
   }
   function whole(s) {
     var known = function (o, test) { return o && Object.keys(o).every(function (id) { return CX.byId(id) && test(o[id]); }); };
     var reply = function (x) { return x && x.team && x.note && x.said; };
+    var answered = function (o) { return o && Object.keys(o).every(function (id) { return CX.QUESTIONS[id] && (o[id] === "yes" || o[id] === "no"); }); };
     return s && VIEWS[s.view] && CX.byId(s.picked) && s.value >= 50 && s.leave >= 50 && known(s.team, String) && known(s.draft, function (x) { return typeof x === "string"; }) &&
-      known(s.fixed, reply) && Array.isArray(s.log) && Array.isArray(s.reports) && s.reports.every(function (r) { return CX.byId(r.problem) && STEPS.indexOf(r.state) >= 0; }) &&
+      known(s.fixed, reply) && answered(s.answers) && Array.isArray(s.log) && Array.isArray(s.reports) && s.reports.every(function (r) { return CX.byId(r.problem) && STEPS.indexOf(r.state) >= 0; }) &&
       (s.view !== "reply" || s.fixed[s.picked]);
   }
   /* A full-page visit keeps its place after a reload. If storage is blocked, it lives in memory. */
@@ -347,7 +348,40 @@
   }, { threshold: 0.6 }).observe($("hill"));
 
   /* ---------- Research ---------- */
-  all("[data-study]").forEach(function (el) { el.querySelector(".how").insertAdjacentHTML("beforebegin", window.CXFaces.study(el.getAttribute("data-study"))); });
+  function supports(id) { return s.answers[id] === CX.QUESTIONS[id].good; }
+  function paintAsk(li) {
+    var id = li.getAttribute("data-study"), q = CX.QUESTIONS[id], said = s.answers[id], svg = li.querySelector(".face");
+    li.classList.toggle("is-answered", !!said);
+    svg.classList.toggle("is-happy", !!said && supports(id)); svg.classList.toggle("is-upset", !!said && !supports(id));
+    li.querySelector(".verdict").textContent = said ? q[said] : "";
+    li.querySelector(".you-said span").textContent = said ? "You said " + said + "." : "";
+  }
+  function paintTally() {
+    var ids = Object.keys(CX.QUESTIONS), good = ids.filter(supports).length, done = ids.every(function (id) { return s.answers[id]; });
+    put("tally", !done ? "" : (good === 4 ? "All 4 of your answers support" : good === 1 ? "1 of your 4 answers supports" : (good || "None") + " of your 4 answers support") + " CX Pulse. Now I have to ask real people.");
+    return done;
+  }
+  function paintAsks() { all("#asks li").forEach(paintAsk); paintTally(); }
+  /* A class that starts a movement is taken off first, so the same movement can run again. */
+  function play(el, name) { el.classList.remove("jump", "shake", "is-calling"); void el.getBoundingClientRect(); el.classList.add(name); }
+  all("#asks li").forEach(function (li) {
+    var id = li.getAttribute("data-study");
+    li.querySelector(".how").insertAdjacentHTML("beforebegin", window.CXFaces.study(id));
+    var svg = li.querySelector(".face");
+    all("[data-answer]", li).forEach(function (b) {
+      b.addEventListener("click", function () {
+        s.answers[id] = b.getAttribute("data-answer"); save();
+        paintAsk(li); play(svg, supports(id) ? "jump" : "shake"); li.querySelector(".link").focus({ preventScroll: true });
+        if (paintTally()) all("#asks .face.is-happy").forEach(function (f) { play(f, "jump"); });
+        paintFoot();
+      });
+    });
+    li.querySelector(".link").addEventListener("click", function () {
+      delete s.answers[id]; save(); paintAsk(li); paintTally(); paintFoot(); li.querySelector("[data-answer]").focus({ preventScroll: true });
+    });
+    /* The character itself can be pressed too: it hops and points at the two answers. */
+    svg.addEventListener("click", function () { play(svg, "jump"); if (!s.answers[id]) play(li.querySelector(".answers"), "is-calling"); });
+  });
 
   /* ---------- Contact ---------- */
   $("contact-form").addEventListener("submit", function (e) {
@@ -368,7 +402,7 @@
   });
 
   /* ---------- Moving between views ---------- */
-  function paintFoot() { $("restart").hidden = !(s.log.length || s.reports.length > CX.MINE.length); }
+  function paintFoot() { $("restart").hidden = !(s.log.length || Object.keys(s.answers).length || s.reports.length > CX.MINE.length); }
   function render() {
     document.body.setAttribute("data-view", s.view);
     document.title = VIEWS[s.view] + " — CX Pulse demo";
@@ -383,6 +417,7 @@
     if (s.view === "reply") paintReply();
     if (s.view === "customer") paintCustomer();
     if (s.view === "plans") paintClimb();
+    if (s.view === "research") paintAsks();
     /* The browser bar takes the colour of the page. */
     var ground = window.getComputedStyle(document.querySelector(".bar")).backgroundColor;
     document.querySelector("meta[name=theme-color]").content = ground === "rgba(0, 0, 0, 0)" ? window.getComputedStyle(document.body).backgroundColor : ground;

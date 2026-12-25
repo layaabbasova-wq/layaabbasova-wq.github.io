@@ -52,9 +52,17 @@
     { name: "Scale", monthly: 2000, limit: Infinity }        // from $24,000 a year
   ];
 
+  /* The open questions. good = the answer that supports the idea, yes and no = what each answer would mean. */
+  var QUESTIONS = {
+    business: { good: "no", yes: "Then they do not need CX Pulse.", no: "Then they need CX Pulse." },
+    customers: { good: "yes", yes: "Then a clear reply can bring them back.", no: "Then a reply will not change much." },
+    demo: { good: "yes", yes: "Then showing the status works.", no: "Then the status is not enough." },
+    survey: { good: "yes", yes: "Then it can become a business.", no: "Then the price has to change." }
+  };
+
   function money(n) { return n >= 1000 ? "$" + Math.round(n / 1000) + "k" : "$" + Math.round(n); }
   function byId(id) { return PROBLEMS.filter(function (p) { return p.id === id; })[0]; }
   function loss(p) { return Math.round(p.customers * p.value * p.leave); }
 
-  window.CX = { PROBLEMS: PROBLEMS, TEAMS: TEAMS, REVIEWS: REVIEWS, MINE: MINE, PLANS: PLANS, FIRST: "fees", loss: loss, money: money, byId: byId };
+  window.CX = { PROBLEMS: PROBLEMS, TEAMS: TEAMS, REVIEWS: REVIEWS, MINE: MINE, PLANS: PLANS, QUESTIONS: QUESTIONS, FIRST: "fees", loss: loss, money: money, byId: byId };
 })();

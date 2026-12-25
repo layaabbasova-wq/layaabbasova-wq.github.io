@@ -132,17 +132,30 @@
     </section>
   </section>
 
-  <!-- Research: every character asks one open question, and its label says how the answer will be found. -->
+  <!-- Research: every character asks one open question. The visitor answers, and the character says what
+       that answer would mean for the idea. The label says how the real answer will be found. -->
   <section class="view" data-view="research" hidden>
     <div class="scene">
-      <div class="intro"><h1 tabindex="-1">What I don’t know yet</h1><p>CX Pulse is still an idea. I have not tested it with real people. These are my four questions and how I will answer them.</p></div>
-      <ul class="asks">
-        <li data-study="business"><p class="question">Do companies know what complaints cost them?</p><p class="how"><b>Talk to managers</b> 6 to 8 people</p></li>
-        <li data-study="customers"><p class="question">Do customers stop writing because nobody answers?</p><p class="how"><b>Talk to customers</b> 8 to 10 people</p></li>
-        <li data-study="demo"><p class="question">Would people write again if they saw the status?</p><p class="how"><b>Let people try it</b> 10 people</p></li>
-        <li data-study="survey"><p class="question">Would banks and large companies pay for it?</p><p class="how"><b>Ask about the price</b> A short survey</p></li>
+      <div class="intro"><h1 tabindex="-1">What I don’t know yet</h1><p>CX Pulse is an idea, and I have not tested it with real people yet. What do you think? Say yes or no and see what it means for the idea.</p></div>
+      <ul class="asks" id="asks">
+        <li data-study="business"><div class="talk"><p class="question" id="q-business">Do companies know what complaints cost them?</p><p class="verdict" aria-live="polite"></p>
+          <div class="answers" role="group" aria-labelledby="q-business"><button type="button" class="btn btn--line" data-answer="yes">Yes</button><button type="button" class="btn btn--line" data-answer="no">No</button></div>
+          <p class="you-said"><span></span> <button type="button" class="link">Change</button></p></div>
+          <p class="how"><b>Talk to managers</b> 6 to 8 people</p></li>
+        <li data-study="customers"><div class="talk"><p class="question" id="q-customers">Do customers stop writing because nobody answers?</p><p class="verdict" aria-live="polite"></p>
+          <div class="answers" role="group" aria-labelledby="q-customers"><button type="button" class="btn btn--line" data-answer="yes">Yes</button><button type="button" class="btn btn--line" data-answer="no">No</button></div>
+          <p class="you-said"><span></span> <button type="button" class="link">Change</button></p></div>
+          <p class="how"><b>Talk to customers</b> 8 to 10 people</p></li>
+        <li data-study="demo"><div class="talk"><p class="question" id="q-demo">Would people write again if they saw the status?</p><p class="verdict" aria-live="polite"></p>
+          <div class="answers" role="group" aria-labelledby="q-demo"><button type="button" class="btn btn--line" data-answer="yes">Yes</button><button type="button" class="btn btn--line" data-answer="no">No</button></div>
+          <p class="you-said"><span></span> <button type="button" class="link">Change</button></p></div>
+          <p class="how"><b>Let people try it</b> 10 people</p></li>
+        <li data-study="survey"><div class="talk"><p class="question" id="q-survey">Would banks and large companies pay for it?</p><p class="verdict" aria-live="polite"></p>
+          <div class="answers" role="group" aria-labelledby="q-survey"><button type="button" class="btn btn--line" data-answer="yes">Yes</button><button type="button" class="btn btn--line" data-answer="no">No</button></div>
+          <p class="you-said"><span></span> <button type="button" class="link">Change</button></p></div>
+          <p class="how"><b>Ask about the price</b> A short survey</p></li>
       </ul>
-      <p class="plan-link"><a href="../../research-cx-pulse.html#research-plan" target="_top">See the full research plan</a></p>
+      <p class="plan-link"><strong id="tally" aria-live="polite"></strong> <a href="../../research-cx-pulse.html#research-plan" target="_top">See the full research plan</a></p>
     </div>
   </section>
 

@@ -254,15 +254,22 @@ body[data-view="plans"] .bar, .fit, .climb { background: var(--butter); }
 /* ---------- Research ---------- */
 body[data-view="research"] .bar, [data-view="research"] .scene { background: var(--lilac); }
 .study { color: #8B6DFF; } .study--business { color: #6F55E8; } .study--customers { color: #9B84FF; } .study--survey { color: #7E62F5; } .study--demo { color: #A793FF; }
-/* Four columns share three rows: the question, the character on the ground, and the way to the answer. */
-.asks { --ground: 98px; --k: clamp(.8px, min(.118vw, (100svh - 500px) / 214), 1.9px); position: relative; isolation: isolate; display: grid; grid-template: auto auto var(--ground) / repeat(4, minmax(0, 1fr)); column-gap: clamp(14px, 1.8vw, 30px); margin: clamp(26px, 5svh, 54px) var(--edge) 0; }
+.study { cursor: pointer; } .study .upset, .study.is-happy .calm, .study.is-upset .calm { opacity: 0; } .study.is-upset { color: #FF7346; } .study.is-upset .upset { opacity: 1; }
+.study .pop { transform: translateY(24%); } .study.is-happy .pop { transform: none; }
+/* Four columns share three rows: the speech bubble, the character on the ground, and the way to the answer. */
+.asks { --ground: 98px; --k: clamp(.8px, min(.118vw, (100svh - 548px) / 214), 1.9px); position: relative; isolation: isolate; display: grid; grid-template: auto auto var(--ground) / repeat(4, minmax(0, 1fr)); column-gap: clamp(14px, 1.8vw, 30px); margin: clamp(22px, 7svh - 28px, 54px) var(--edge) 0; }
 .asks::before { content: ""; position: absolute; z-index: -1; inset: auto calc(var(--edge) * -1) 0; height: var(--ground); background: var(--white); }
 .asks li { grid-row: span 3; display: grid; grid-template-rows: subgrid; justify-items: center; }
-.question { position: relative; display: grid; align-items: center; width: 100%; padding: 20px clamp(16px, 1.7vw, 28px) 22px; background: var(--white); border-radius: 22px; font-size: clamp(21px, 1.95vw, 30px); line-height: 1.14; letter-spacing: -.025em; font-weight: 600; text-align: center; text-wrap: balance; }
-.question::after { content: ""; position: absolute; left: 50%; top: calc(100% - 1px); width: 40px; height: 26px; margin-left: -20px; background: inherit; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+/* The question and the verdict lie on each other, and so do the two rows of buttons, so an answer moves nothing. */
+.talk { position: relative; display: grid; grid-template-rows: 1fr auto; justify-items: center; gap: 12px; width: 100%; padding: 18px clamp(12px, 1.5vw, 26px) 18px; background: var(--white); border-radius: 22px; }
+.talk::after { content: ""; position: absolute; left: 50%; top: calc(100% - 1px); width: 40px; height: 26px; margin-left: -20px; background: inherit; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.question, .verdict { grid-area: 1 / 1; align-self: center; font-size: clamp(21px, 1.95vw, 30px); line-height: 1.14; letter-spacing: -.025em; font-weight: 600; text-align: center; text-wrap: balance; }
+.answers, .you-said { grid-area: 2 / 1; display: flex; align-items: center; gap: 8px; min-height: 46px; } .answers .btn { min-width: 76px; min-height: 46px; padding: 5px 18px 6px; border-radius: 12px; }
+.you-said { font-size: 17px; }
+.is-answered :is(.question, .answers), li:not(.is-answered) > .talk :is(.verdict, .you-said) { visibility: hidden; }
 .asks .face { align-self: end; margin: 34px 0 -20px; }
 .how { padding-top: 32px; font-size: 18px; line-height: 1.25; text-align: center; } .how b { display: block; font-size: clamp(20px, 1.6vw, 24px); letter-spacing: -.02em; }
-.plan-link { padding: 22px var(--edge) 18px; background: var(--white); text-align: center; } .plan-link a { font-weight: 600; }
+.plan-link { padding: 22px var(--edge) 18px; background: var(--white); text-align: center; } .plan-link a { font-weight: 600; } .plan-link strong:not(:empty) { margin-right: 10px; font-size: 22px; line-height: 1.25; letter-spacing: -.02em; }
 
 /* ---------- Reply ---------- */
 .reply { position: relative; }
@@ -336,8 +343,8 @@ tbody th { font-weight: 700; }
   .bars p { font-size: 17px; }
   .asks { --k: clamp(.46px, .155vw, 1.1px); grid-template: none / minmax(0, 1fr); gap: 26px; margin-top: 26px; } .asks::before { content: none; }
   .asks li { grid-row: auto; grid-template: auto auto / calc(174 * var(--k)) minmax(0, 1fr); gap: 0 clamp(20px, 4vw, 32px); } .asks .face { grid-area: 1 / 1 / 3 / 2; align-self: center; margin: 0; }
-  .question { align-self: end; justify-items: start; padding: 15px 18px 16px; font-size: clamp(19px, 3.4vw, 27px); text-align: left; } .question::after { left: -17px; top: 50%; width: 18px; height: 30px; margin: -15px 0 0; clip-path: polygon(100% 0, 100% 100%, 0 50%); }
-  .how { justify-self: start; padding: 9px 0 0 18px; text-align: left; } .how b { font-size: 19px; } .plan-link { margin-top: 28px; padding-block: 20px 8px; }
+  .talk { align-self: end; justify-items: start; padding: 15px 18px 16px; } .question, .verdict { font-size: clamp(19px, 3.4vw, 27px); text-align: left; } .talk::after { left: -17px; top: 50%; width: 18px; height: 30px; margin: -15px 0 0; clip-path: polygon(100% 0, 100% 100%, 0 50%); }
+  .how { justify-self: start; padding: 9px 0 0 18px; text-align: left; } .how b { font-size: 19px; } .plan-link { margin-top: 28px; padding-block: 20px 8px; } .plan-link strong:not(:empty) { display: block; margin: 0 0 10px; }
   .total { text-align: left; }
   .detail, .card { margin-inline: calc(var(--edge) * -1); padding: 24px var(--edge) 28px; border-radius: 0; }
   .detail { scroll-margin-top: 0; }
@@ -365,6 +372,7 @@ tbody th { font-weight: 700; }
   #costs td:nth-child(2)::after { content: " customers ×"; } #costs td:nth-child(3)::after { content: " a year ×"; }
 }
 @media (max-width: 359px) {
+  .talk { padding-inline: 13px; } .you-said { gap: 4px; font-size: 15px; } .answers .btn { min-width: 68px; padding-inline: 12px; }
   .crowd li { flex-basis: 30%; display: grid; justify-items: center; } .who-label { max-width: 88px; padding-inline: 2px; }
   .side .btn { padding-inline: 14px; }
   .weigh dd { font-size: 22px; }
@@ -381,6 +389,12 @@ tbody th { font-weight: 700; }
   @media (min-width: 1000px) { .plan { transition: flex .35s cubic-bezier(.3, .8, .3, 1), background .2s; } }
   .mob .face { animation: land .28s cubic-bezier(.3, .7, .4, 1.4); }
   @keyframes land { from { transform: translateY(-14px) scale(.7); opacity: 0; } }
+  .study { transition: color .12s, transform .16s; } .study:hover { transform: translateY(-3%); }
+  .study .pop { transition: transform .32s cubic-bezier(.3, .7, .4, 1.4); }
+  .study.jump .hand, .asks li:not(.is-answered):hover .hand { animation: tap .5s; } @keyframes tap { 35% { transform: translate(-7px, -7px) scale(.94); } }
+  .hand { transform-box: fill-box; transform-origin: 0 0; }
+  .shake { animation: shake .42s; } @keyframes shake { 20%, 60% { transform: rotate(-4deg); } 40%, 80% { transform: rotate(4deg); } }
+  .answers.is-calling .btn { animation: hop .5s cubic-bezier(.3, .7, .4, 1); } .answers.is-calling .btn + .btn { animation-delay: .09s; }
   .jump { animation: hop .5s cubic-bezier(.3, .7, .4, 1); }
   @keyframes hop { 40% { transform: translateY(-7%); } 75% { transform: translateY(0) scale(1.03, .97); } }
   ::view-transition-group(chosen) { animation-duration: .45s; animation-timing-function: cubic-bezier(.3, .8, .3, 1); }

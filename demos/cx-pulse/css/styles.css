@@ -239,7 +239,8 @@ tbody th { font-weight: 700; }
 .costs::backdrop { background: rgb(26 18 56 / .55); }
 .costs h2 { font-size: 32px; line-height: 1.05; letter-spacing: -.04em; }
 .costs p { margin-top: 10px; }
-.costs .scroll { margin: 14px 0 22px; }
+.costs .scroll { margin: 14px 0 8px; }
+.costs form { position: sticky; bottom: calc(clamp(22px, 4vw, 38px) * -1); padding: 12px 0 clamp(22px, 4vw, 38px); margin-bottom: calc(clamp(22px, 4vw, 38px) * -1); background: var(--white); }   /* Close stays in view */
 .sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0 30px; margin-top: 18px; }
 .costs :is(th, td):not(:first-child) { text-align: right; } .costs :is(th, td):last-child { padding-right: 0; font-weight: 700; }
 
@@ -290,13 +291,18 @@ tbody th { font-weight: 700; }
   .dot { font-size: 15px; } .dot .face { height: 36px; } .dot span { padding-inline: 5px; }
   .sort legend { float: none; padding: 0 0 6px; }
   /* Tables turn into stacked entries, so nothing has to scroll sideways. */
-  .page thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  :is(.page, .costs) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .page tr { display: block; padding: 13px 0; border-top: 1px solid var(--line); }
   .page tbody :is(th, td) { display: block; width: auto !important; padding: 1px 0; border: 0; }
   .page tbody td[data-label] { display: grid; grid-template-columns: 120px 1fr; gap: 10px; padding-top: 6px; }
   .wide td::before { content: attr(data-label); color: var(--soft); }
   .page .sums tr { display: grid; grid-template-columns: 1fr auto; gap: 0 16px; } .sums td { font-weight: 700; } .sums td:last-child { grid-column: 1 / -1; font-weight: 500; color: var(--soft); }
   .page h2 + .scroll { margin-top: 14px; }
+  .costs .scroll { margin-top: 0; }
+  .costs tr { display: flex; flex-wrap: wrap; gap: 0 5px; padding: 7px 0; border-top: 1px solid var(--line); }
+  .costs tbody :is(th, td) { padding: 1px 0; border: 0; }
+  .costs tbody th { flex: 1 0 calc(100% - 90px); } .costs tbody td { order: 2; font-size: 15px; color: var(--soft); } .costs tbody td:last-child { order: 1; font-size: inherit; color: var(--ink); }
+  .costs td:nth-child(2)::after { content: " customers ×"; } .costs td:nth-child(3)::after { content: " a year ×"; }
 }
 @media (min-width: 560px) and (max-width: 899px) { .who-label { max-width: none; } }
 

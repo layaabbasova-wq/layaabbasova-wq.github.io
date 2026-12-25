@@ -362,7 +362,17 @@
     show();
     input.addEventListener("input", function () { s[x[1]] = +input.value; save(); show(); paintCosts(); paintRows(); paintMap(); paintDetail(); shown = null; paintLoss(); });
   });
-  $("open-costs").addEventListener("click", function () { paintCosts(); $("costs").showModal(); });
+  $("open-costs").addEventListener("click", function () {
+    var box = $("costs"), fitted = document.documentElement.classList.contains("is-fitted");
+    /* In the case page on a phone, the frame is taller than the screen, so the dialog opens next to its button. */
+    box.style.marginTop = fitted ? Math.max(16, this.getBoundingClientRect().top - 90) + "px" : "";
+    box.style.maxHeight = fitted ? window.parent.innerHeight - 32 + "px" : "";
+    paintCosts(); box.showModal();
+    if (!frame) return;
+    /* The case page scrolls if a part of the dialog is outside the screen. */
+    var d = box.getBoundingClientRect(), top = frame.getBoundingClientRect().top + d.top - 16, below = top + d.height + 32 - window.parent.innerHeight;
+    window.parent.scrollBy({ top: top < 0 || below > top ? top : Math.max(0, below), behavior: still.matches ? "auto" : "smooth" });
+  });
   $("costs").addEventListener("click", function (e) { if (e.target === this) this.close(); });
   $("restart").addEventListener("click", function () {
     s = fresh(); shown = null; $("a-value").value = $("a-leave").value = 100; $("a-value-out").textContent = $("a-leave-out").textContent = "100%"; $("report-done").hidden = true;

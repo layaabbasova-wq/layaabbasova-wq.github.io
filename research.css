@@ -557,7 +557,7 @@ body[data-motion="paused"] .research-project .research-cover:is(:hover, :focus-v
 .cx-status strong { color: var(--ink); }
 .research-chapter-main .cx-big { margin: 0; font-size: clamp(22px, 2.1vw, 28px); line-height: 1.45; letter-spacing: -.02em; }
 .research-chapter-main .cx-note { margin: 18px 0 0; color: var(--muted); }
-.cx-decisions > h2, .research-cx .research-chapter-label h2 { margin: 0; font-size: clamp(30px, 3.3vw, 46px); line-height: 1.15; letter-spacing: -.045em; }
+.cx-decisions > h2, .cx-tests h2, .research-cx .research-chapter-label h2 { margin: 0; font-size: clamp(30px, 3.3vw, 46px); line-height: 1.15; letter-spacing: -.045em; }
 .cx-decisions { padding-block: 54px; border-bottom: 1px solid var(--line); scroll-margin-top: 60px; }
 .cx-decisions ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px clamp(18px, 2.4vw, 34px); margin: 28px 0 0; padding: 0; list-style: none; }
 .cx-decisions img { display: block; width: 100%; height: auto; border-radius: 20px; }
@@ -565,17 +565,29 @@ body[data-motion="paused"] .research-project .research-cover:is(:hover, :focus-v
 .cx-decisions p { margin: 0; font-size: 18px; line-height: 1.6; }
 .cx-decisions p + p { margin-top: 8px; color: var(--muted); }
 
+/* The four open questions: the characters of the demo stand in a row, and each one asks its own. */
+.cx-tests { padding-block: 54px; border-bottom: 1px solid var(--line); scroll-margin-top: -20px; }
+.cx-tests-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 40px; }
+.cx-tests-head p { margin: 10px 0 0; font-size: 21px; line-height: 1.5; color: var(--muted); }
+.cx-ask { --floor: #f3eeff; display: grid; grid-template: 250px auto / repeat(4, minmax(0, 1fr)); margin: 30px 0 0; padding: 0; overflow: hidden; list-style: none; border-radius: 24px; background: linear-gradient(#ddd2ff 232px, var(--floor) 0); color: #1a1238; }
+.cx-ask li { display: grid; grid-row: span 2; grid-template-rows: subgrid; padding-inline: clamp(16px, 1.9vw, 28px); }
+.cx-face { align-self: end; width: auto; height: calc(var(--h) * .86px); overflow: visible; color: #6f55e8; transition: color .15s, transform .2s; }
+.cx-face--business { --h: 196; } .cx-face--customers { --h: 214; color: #9b86ff; } .cx-face--demo { --h: 192; color: #a593ff; } .cx-face--survey { --h: 214; color: #7d63f5; }
+.cx-face .happy { opacity: 0; }
+/* The character is glad when the answer proves the idea right. */
+.cx-ask li:hover .cx-face { color: #17b26a; transform: translateY(-8px); }
+.cx-ask li:hover .happy { opacity: 1; } .cx-ask li:hover .calm { opacity: 0; }
+.cx-ask li > div { display: flex; flex-direction: column; padding: 24px 0 30px; }
+.cx-ask h3 { margin: 0 0 12px; font-size: 24px; line-height: 1.25; letter-spacing: -.03em; text-wrap: balance; }
+.cx-ask p { margin: 0; font-size: 17px; line-height: 1.5; color: #57506f; }
+.cx-ask .cx-right { margin-top: 12px; color: #1a1238; }
+.cx-files { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 0 clamp(18px, 2.4vw, 34px); margin-top: 14px; }
+
 .cx-list { margin: 0; padding: 0; list-style: none; }
 .cx-list > li { padding-block: 20px; border-top: 1px solid var(--line); }
 .cx-list > li:first-child { padding-top: 0; border-top: 0; }
 .cx-list h3 { margin: 0 0 8px; font-size: 18px; line-height: 1.35; letter-spacing: -.02em; }
 .cx-list p { margin: 0; }
-.cx-list--two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 44px; margin-bottom: 38px; }
-.cx-list--two > li, .cx-list--two > li:first-child { padding: 0; border: 0; }
-.cx-list--two h3 { font-size: 22px; letter-spacing: -.025em; }
-.cx-list dl { display: grid; gap: 8px; margin: 12px 0 0; }
-.cx-list dt { font-size: 14px; line-height: 1.5; font-weight: 650; color: var(--muted); }
-.cx-list dd { margin: 0; font-size: 17px; line-height: 1.55; }
 
 .cx-more { margin-top: 12px; }
 .cx-more .cx-list { padding-top: 16px; }
@@ -589,13 +601,21 @@ body[data-motion="paused"] .research-project .research-cover:is(:hover, :focus-v
   /* The demo sets its own height here, so nothing scrolls inside it. */
   .cx-live iframe { height: 860px; }
   .cx-decisions ol { grid-template-columns: minmax(0, 1fr); max-width: 560px; }
+  .cx-ask { display: block; background: var(--floor); }
+  .cx-ask li { grid-template: auto / 168px minmax(0, 1fr); padding: 0; } .cx-ask li + li { border-top: 2px solid #fff; }
+  .cx-ask li::before { content: none; }
+  .cx-face { grid-column: 1; align-self: stretch; box-sizing: border-box; width: 100%; height: auto; min-height: 190px; padding: 26px 24px; background: #ddd2ff; }
+  .cx-ask li:hover .cx-face { transform: none; }
+  .cx-ask li > div { justify-content: center; padding: 24px; }
+  .cx-files { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
   .cx-hero { padding-block: 16px 20px; }
   .cx-line { font-size: 19px; }
   .cx-status span { display: block; margin: 6px 0 0; }
-  .cx-decisions { padding-block: 36px; }
-  .cx-list--two { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .cx-decisions, .cx-tests { padding-block: 36px; }
+  .cx-tests { scroll-margin-top: 10px; }
+  .cx-ask li { grid-template-columns: 104px minmax(0, 1fr); } .cx-face { padding: 22px 14px; } .cx-ask li > div { padding: 22px 18px; } .cx-ask h3 { font-size: 21px; }
   .cx-table { font-size: 14px; }
   .cx-table :is(th, td) { padding-right: 8px; }
 }

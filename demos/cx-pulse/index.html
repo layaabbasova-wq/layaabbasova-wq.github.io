@@ -5,37 +5,215 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#B4DEFF">
 <title>CX Pulse demo — Laya Abbasova</title>
-<meta name="description" content="Five complaints, one question: which one do you fix first? Choose one, fix it and tell the customer what changed.">
+<meta name="description" content="CX Pulse shows banks and other large companies what each complaint costs, and tells customers what changed. A concept with a working demo.">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/familjen-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/styles.css">
 </head>
-<body data-screen="choose">
-<a class="skip" href="#title">Skip to the demo</a>
+<body data-view="overview">
+<a class="skip" href="#main">Skip to the content</a>
 <header class="bar">
-  <a class="bar-back" href="../../research-cx-pulse.html" aria-label="Back to case study"><span aria-hidden="true">←</span> <span class="bar-back-text">Back to case study</span></a>
+  <a class="bar-back" href="../../research-cx-pulse.html" aria-label="Back to case study"><span aria-hidden="true">←</span></a>
   <p class="bar-name">CX Pulse</p>
-  <p class="bar-loss">Losing about <b id="loss">$234k</b> a year</p>
+  <button type="button" class="bar-menu" id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav" class="nav" aria-label="CX Pulse">
+    <a href="#overview" data-go="overview">Overview</a>
+    <a href="#workspace" data-go="workspace">Workspace</a>
+    <a href="#customer" data-go="customer">Customer view</a>
+    <a href="#plans" data-go="plans">Plans</a>
+    <a href="#research" data-go="research">Research</a>
+    <a href="#contact" data-go="contact">Contact</a>
+  </nav>
 </header>
 
-<main id="main">
-  <div class="intro">
-    <h1 id="title" tabindex="-1">Which complaint do you fix first?</h1>
-    <p id="lead">Each face is a complaint. The bigger it is, the more it costs.</p>
-  </div>
-  <div id="screen" class="screen"></div>
+<main id="main" tabindex="-1">
+
+  <!-- Overview: choose a complaint. The scene is drawn by js/demo.js. -->
+  <section class="view" data-view="overview">
+    <div class="scene">
+      <div class="intro">
+        <h1 id="scene-title" tabindex="-1">Which complaint do you fix first?</h1>
+        <p id="scene-lead">CX Pulse shows banks and other large companies what each complaint costs. The bigger the face, the higher the cost.</p>
+      </div>
+      <div class="choose"><div class="say" id="say" aria-live="polite"></div><ul class="crowd" id="crowd"></ul></div>
+    </div>
+    <div class="more">
+      <section class="band" aria-labelledby="gap-title">
+        <h2 id="gap-title">Feedback piles up. Decisions don’t.</h2>
+        <p class="lead">Picture 10,000 reviews in a quarter, and not one decision that points back to them.</p>
+        <div class="three">
+          <div><h3>Reviews live in five tools</h3><p>App stores, support chat, surveys, email and social media. Nobody sees them together.</p></div>
+          <div><h3>Nobody can price a complaint</h3><p>Without a link to revenue, a loud complaint beats a costly one.</p></div>
+          <div><h3>Customers never hear back</h3><p>People stop writing when nothing visibly changes.</p></div>
+        </div>
+        <p class="aside">These are assumptions, not findings. <a href="#research" data-go="research">See how I plan to test them</a></p>
+      </section>
+      <section class="band sides" aria-labelledby="sides-title">
+        <h2 id="sides-title">One problem, two sides</h2>
+        <div class="two">
+          <div><h3>What the company gets</h3>
+            <dl class="facts"><div><dt>The cost</dt><dd>Customers affected, what they bring in a year and how likely they are to leave.</dd></div><div><dt>The evidence</dt><dd>Every number leads to the customers’ own words.</dd></div><div><dt>The next step</dt><dd>One team owns the problem and sends the reply.</dd></div></dl>
+            <a class="btn" href="#workspace" data-go="workspace">Open the workspace</a></div>
+          <div><h3>What the customer gets</h3>
+            <dl class="facts"><div><dt>A status</dt><dd>Every report is sent, read, assigned, then fixed.</dd></div><div><dt>An answer</dt><dd>When the problem is fixed, the customer reads what changed.</dd></div><div><dt>No cost</dt><dd>Customers use it for free. The company pays.</dd></div></dl>
+            <a class="btn btn--line" href="#customer" data-go="customer">Open the customer view</a></div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- Workspace: the company's side. -->
+  <section class="view page" data-view="workspace" hidden>
+    <div class="page-head">
+      <div><h1 tabindex="-1">Orbit Pay feedback</h1><p>Choose a problem, give it to a team and answer the customer.</p></div>
+      <div class="total"><p><b id="loss">$234k</b> <span>at risk a year</span></p><button type="button" class="link" id="open-costs">How is this estimated?</button></div>
+    </div>
+    <div class="work">
+      <div class="work-list">
+        <fieldset class="sort"><legend>Show first</legend><div>
+          <label><input type="radio" name="sort" value="cost" checked><span>Highest cost</span></label>
+          <label><input type="radio" name="sort" value="easy"><span>Easiest to fix</span></label></div></fieldset>
+        <ul class="rows" id="rows"></ul>
+        <p class="liked">Customers like one thing most: <b>transfers feel instant.</b> “Transfers arrive in seconds. Best part of the app.”</p>
+      </div>
+      <article class="detail" id="detail" aria-labelledby="detail-title"></article>
+    </div>
+    <section class="band work" aria-labelledby="map-title">
+      <div><h2 id="map-title">Cost and effort together</h2><p class="map-lead">Start with what costs a lot and is easy to fix. The rest can wait or needs a longer plan.</p></div>
+      <div class="map">
+        <p>High cost</p>
+        <div class="plot" id="plot"></div>
+        <p class="map-foot"><span>Low effort</span><span>High effort</span></p>
+      </div>
+    </section>
+  </section>
+
+  <!-- Reply: the moment the customer hears back. -->
+  <section class="view reply" data-view="reply" hidden>
+    <div class="intro"><h1 tabindex="-1">The customer gets your reply.</h1><p id="reply-lead"></p>
+      <div class="reply-row"><button type="button" class="btn" id="next">Fix the next one</button><a class="btn btn--line" href="#customer" data-go="customer">Open the customer view</a></div></div>
+    <div class="phone" id="phone"></div>
+  </section>
+
+  <!-- Customer view -->
+  <section class="view page" data-view="customer" hidden>
+    <div class="page-head"><div><h1 tabindex="-1">What the customer sees</h1><p>Report a problem, then follow it until it is fixed. Your report also arrives in the workspace.</p></div></div>
+    <div class="mine">
+      <form class="card" id="report-form" novalidate>
+        <h2>Report a problem</h2>
+        <fieldset class="pills"><legend>What is it about?</legend><div id="topics"></div></fieldset>
+        <p class="error" id="topic-error" role="alert"></p>
+        <label class="field" for="report">What happened?</label>
+        <textarea id="report" rows="3" maxlength="200" aria-describedby="report-error"></textarea>
+        <p class="error" id="report-error" role="alert"></p>
+        <div class="row"><button type="submit" class="btn">Send the report</button></div>
+        <p class="done" id="report-done" tabindex="-1" hidden>Report sent. <a href="#workspace" data-go="workspace" data-detail>See it in the workspace</a></p>
+      </form>
+      <div>
+        <h2>Your reports</h2>
+        <ul class="reports" id="reports"></ul>
+        <h2>You said, we did</h2>
+        <ul class="log" id="log"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Plans -->
+  <section class="view page" data-view="plans" hidden>
+    <div class="page-head"><div><h1 tabindex="-1">Plans</h1><p>Customers use CX Pulse for free. Companies pay for the workspace. These prices are assumptions that I still need to test.</p></div></div>
+    <div class="plans">
+      <div><h2>Starter</h2><p class="price"><b>$149</b> a month</p><p>For small teams that read reviews in five tabs.</p><ul><li>Up to 2,000 reviews a month</li><li>Cost of every problem</li><li>Status page for customers</li></ul></div>
+      <div><h2>Growth</h2><p class="price"><b>$549</b> a month</p><p>For product and customer teams that need to show what feedback is worth.</p><ul><li>Up to 20,000 reviews a month</li><li>Assign, reply and close</li><li>“You said, we did” page</li></ul></div>
+      <div><h2>Scale</h2><p class="price">From <b>$24,000</b> a year</p><p>For banks and other large companies with several brands and strict security.</p><ul><li>No limit on reviews</li><li>Single sign-on and a service agreement</li><li>A workspace for every brand</li></ul></div>
+    </div>
+    <section class="band finder" aria-labelledby="finder-title">
+      <div><h2 id="finder-title">Which plan fits?</h2><p>Every value is an assumption you can change.</p>
+        <label for="f-vol">Reviews a month <output id="f-vol-out" for="f-vol"></output></label><input type="range" id="f-vol" min="500" max="40000" step="500" value="8000">
+        <label for="f-hrs">Hours a week spent sorting feedback <output id="f-hrs-out" for="f-hrs"></output></label><input type="range" id="f-hrs" min="1" max="60" value="10">
+        <label for="f-rate">Cost of one hour <output id="f-rate-out" for="f-rate"></output></label><input type="range" id="f-rate" min="10" max="120" step="5" value="45">
+        <label for="f-cut">Share of that time CX Pulse saves <output id="f-cut-out" for="f-cut"></output></label><input type="range" id="f-cut" min="10" max="90" step="5" value="50"></div>
+      <div class="answer"><h3 id="f-plan"></h3>
+        <dl><div><dt>Plan cost</dt><dd id="f-cost"></dd></div><div><dt>Staff time saved</dt><dd id="f-saved"></dd></div><div><dt>Difference</dt><dd id="f-net"></dd></div></dl><p id="f-verdict" role="status"></p></div>
+    </section>
+    <section class="band two" aria-labelledby="case-title">
+      <div><h2 id="case-title">One Growth customer pays back in about 11 months</h2><p>Profit from one customer, after the cost of winning them. A scenario, not a result.</p>
+        <div class="curve" id="curve"></div>
+        <label for="f-month"><span id="f-month-label"></span> <output id="f-month-out" for="f-month"></output></label><input type="range" id="f-month" min="0" max="24" value="24">
+      </div>
+      <div><h2>Behind the numbers</h2>
+        <div class="scroll" tabindex="0" role="region" aria-label="One Growth customer, scenario"><table class="sums"><thead><tr><th scope="col">Measure</th><th scope="col">Value</th><th scope="col">Where it comes from</th></tr></thead><tbody>
+          <tr><th scope="row">Yearly revenue</th><td>$6,588</td><td>$549 × 12</td></tr>
+          <tr><th scope="row">Gross margin</th><td>80%</td><td>Assumption</td></tr>
+          <tr><th scope="row">Cost to win the customer</th><td>$4,500</td><td>Assumption</td></tr>
+          <tr><th scope="row">Customers lost each year</th><td>20%</td><td>Assumption</td></tr>
+          <tr><th scope="row">Lifetime gross profit</th><td>$26,352</td><td>$6,588 × 0.8 ÷ 0.2</td></tr>
+          <tr><th scope="row">Profit compared with cost</th><td>About 5.9 times</td><td>$26,352 ÷ $4,500</td></tr>
+          <tr><th scope="row">Time to earn back the cost</th><td>10 to 11 months</td><td>$4,500 ÷ ($6,588 × 0.8 ÷ 12), later if some leave</td></tr></tbody></table></div></div>
+    </section>
+    <section class="band two" aria-label="The market">
+      <div><h2>The market</h2><p>MarketsandMarkets expects the market for customer experience management to grow from $15.78 billion in 2026 to $34.02 billion by 2032. Other research firms publish different numbers. <a href="https://tools.prnewswire.com/en-us/live/20813/release/20260708EN00215" target="_blank" rel="noopener">Read the announcement</a></p></div>
+      <div><h2>What companies pay today</h2><p>Vendr, which helps companies buy software, shows a median contract of about $28,500 a year for Qualtrics. The number moves over time, so treat it as a rough guide. <a href="https://www.vendr.com/marketplace/qualtrics" target="_blank" rel="noopener">See the prices</a></p></div>
+    </section>
+  </section>
+
+  <!-- Research -->
+  <section class="view page" data-view="research" hidden>
+    <div class="page-head"><div><h1 tabindex="-1">Six planned studies</h1><p>Why do companies fail to turn reviews into decisions, and why do customers stop writing them? None of the studies has been run yet.</p></div></div>
+    <div class="scroll" tabindex="0" role="region" aria-label="Planned studies"><table class="wide"><thead><tr><th scope="col">Study</th><th scope="col">How</th><th scope="col">With whom</th><th scope="col">What it answers</th></tr></thead><tbody>
+      <tr><th scope="row">Competitor audit</th><td>Features and prices of Qualtrics, Medallia, Thematic and Chattermill</td><td>4 to 5 platforms</td><td>Where teams are underserved</td></tr>
+      <tr><th scope="row">Business interviews</th><td>35 minutes each, about a recent decision</td><td>6 to 8 customer, product and support managers</td><td>How reviews become decisions, and what blocks them</td></tr>
+      <tr><th scope="row">Customer interviews</th><td>30 minutes each</td><td>8 to 10 people who complained in the last six months</td><td>Why people write, and why they stop</td></tr>
+      <tr><th scope="row">Survey</th><td>10 questions for customers, 4 about price for companies</td><td>60 to 100 customers, and as many companies as possible</td><td>Trust, willingness to write again, acceptable price</td></tr>
+      <tr><th scope="row">Demo test</th><td>Guided tasks on both sides and a usability questionnaire</td><td>5 business users and 5 customers</td><td>Whether people finish the tasks and understand the status</td></tr>
+      <tr><th scope="row">Measurement plan</th><td>What to track after launch</td><td>No participants</td><td>How value is measured on both sides</td></tr></tbody></table></div>
+    <section class="band" aria-labelledby="hyp-title"><h2 id="hyp-title">Assumptions to test</h2>
+      <div class="scroll" tabindex="0" role="region" aria-label="How each assumption is tested"><table class="wide"><thead><tr><th scope="col">Assumption</th><th scope="col">How I’ll test it</th><th scope="col">Confirmed if</th></tr></thead><tbody>
+        <tr><th scope="row">Customers stop reporting problems because nobody answers.</th><td>Survey, customer interviews</td><td>Most say they got no answer and give it as a reason.</td></tr>
+        <tr><th scope="row">Seeing the status makes people willing to report again.</th><td>Survey, demo test</td><td>Willingness is clearly higher when people see a change.</td></tr>
+        <tr><th scope="row">Teams can’t link complaints to money, so few lead to a decision.</th><td>Business interviews</td><td>Most describe recent feedback that nobody acted on.</td></tr>
+        <tr><th scope="row">Banks and other large companies would pay for this.</th><td>Price survey, business interviews</td><td>The planned price is within the range they accept.</td></tr></tbody></table></div></section>
+    <section class="band" aria-labelledby="value-title"><h2 id="value-title">How value is measured</h2>
+      <div class="three">
+        <div><h3>For the company</h3><ul><li>First insight within 7 days</li><li>Share of problems that lead to action</li><li>Time from review to decision</li><li>Revenue kept, customers lost</li></ul></div>
+        <div><h3>For the customer</h3><ul><li>Reports that people finish writing</li><li>Reports where the reply was seen</li><li>Willingness to write again</li></ul></div>
+        <div><h3>For both</h3><ul><li>Change in how likely people are to recommend the company</li><li>Customers who stay with the company</li></ul></div>
+      </div></section>
+    <section class="band" aria-labelledby="real-title"><h2 id="real-title">What is real and what is sample</h2>
+      <div class="two"><div><h3>Real, once collected</h3><p>Interview quotes, survey answers, demo test results and competitor facts with a source.</p></div><div><h3>Sample</h3><p>The company, the reviews, the customer counts, the costs, the prices and the share of customers lost.</p></div></div></section>
+  </section>
+
+  <!-- Contact -->
+  <section class="view page" data-view="contact" hidden>
+    <div class="page-head"><div><h1 tabindex="-1">Get in touch</h1><p>A question about this concept, the research behind it, or a problem of your own? Write to me.</p></div></div>
+    <div class="mine">
+      <form class="card" id="contact-form" novalidate>
+        <h2>Write a message</h2>
+        <label class="field" for="c-name">Your name</label><input type="text" id="c-name" autocomplete="name" aria-describedby="c-name-error"><p class="error" id="c-name-error" role="alert"></p>
+        <label class="field" for="c-text">Message</label><textarea id="c-text" rows="4" aria-describedby="c-text-error"></textarea><p class="error" id="c-text-error" role="alert"></p>
+        <div class="row"><button type="submit" class="btn">Prepare the email</button></div>
+        <div class="done" id="c-done" tabindex="-1" hidden><p>Your email is ready. Nothing has been sent yet.</p><p><a class="btn btn--line" id="c-open" href="mailto:layaabbasova@gmail.com">Open in your email app</a></p></div>
+      </form>
+      <div>
+        <h2>Laya Abbasova</h2><p>Product designer in Baku, Azerbaijan. UX research, complex workflows and business thinking.</p>
+        <dl class="facts"><div><dt>Email</dt><dd><a href="mailto:layaabbasova@gmail.com">layaabbasova@gmail.com</a> <button type="button" class="link" id="copy-email">Copy</button></dd></div>
+          <div><dt>Portfolio</dt><dd><a href="../../index.html" target="_top">See more projects</a></dd></div>
+          <div><dt>Behance</dt><dd><a href="https://www.behance.net/layaabbasova" target="_blank" rel="noopener">behance.net/layaabbasova</a></dd></div></dl>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer class="foot">
-  <p>Orbit Pay is a fictional company. All numbers are sample data.</p>
-  <button type="button" class="link" id="open-costs">How are the costs estimated?</button>
+  <p>A concept by Laya Abbasova. Orbit Pay is a fictional company, and all numbers are sample data.</p>
   <button type="button" class="link" id="restart" hidden>Start again</button>
 </footer>
 
 <dialog class="costs" id="costs" aria-labelledby="costs-title">
   <h2 id="costs-title">How the costs are estimated</h2>
-  <p>Customers affected × what each one brings in a year × how much more likely they are to leave. The result is only as good as these numbers.</p>
-  <div class="costs-scroll" tabindex="0" role="region" aria-labelledby="costs-title">
+  <p>Customers affected × what each one brings in a year × how much more likely they are to leave. The result is only as good as these numbers, so change them and see what happens.</p>
+  <div class="sliders"><div><label for="a-value">Yearly value per customer <output id="a-value-out" for="a-value">100%</output></label><input type="range" id="a-value" min="50" max="150" step="5" value="100"></div>
+  <div><label for="a-leave">Chance of leaving <output id="a-leave-out" for="a-leave">100%</output></label><input type="range" id="a-leave" min="50" max="150" step="5" value="100"></div></div>
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="costs-title">
     <table>
       <thead><tr><th scope="col">Complaint</th><th scope="col">Customers</th><th scope="col">Yearly value</th><th scope="col">Leaving</th><th scope="col">Loss a year</th></tr></thead>
       <tbody id="costs-rows"></tbody>

@@ -57,7 +57,7 @@
   function look() {
     waiting = false;
     if (!target) return;
-    document.querySelectorAll(".face:not(.is-happy)").forEach(function (svg) {
+    document.querySelectorAll(".choose .face:not(.is-happy), .detail .face:not(.is-happy)").forEach(function (svg) {
       var box = svg.getBoundingClientRect(), dx = target[0] - box.left - box.width / 2, dy = target[1] - box.top - box.height * 0.42;
       var far = Math.hypot(dx, dy) || 1, reach = Math.min(1, far / 160) * 7;
       svg.querySelectorAll(".pupil").forEach(function (p) { p.setAttribute("transform", "translate(" + (dx / far * reach).toFixed(1) + " " + Math.max(Number(p.getAttribute("data-low")), dy / far * reach).toFixed(1) + ")"); });

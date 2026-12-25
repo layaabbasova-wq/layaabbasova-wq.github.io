@@ -1,6 +1,6 @@
 /* The characters. Each problem has a shape from its own world: a bank card, an ID badge, a coin, a
-   speech bubble and a bell. The body's area follows the estimated yearly loss. The planned studies
-   are violet and asleep until the visitor chooses one. */
+   speech bubble and a bell. The body's area follows the estimated yearly loss. The four on the
+   research page are violet and stand for the ways to answer a question. */
 (function () {
   "use strict";
   var INK = "#1A1238";
@@ -61,28 +61,21 @@
     happy: smile(78, 142, 106, 110, 128, 36) };
   function clock(happy) { return '<g class="face face--time' + (happy ? " is-happy" : "") + '">' + CLOCK.body + '<g class="sad">' + CLOCK.sad + '</g><g class="happy">' + CLOCK.happy + "</g></g>"; }
 
-  /* ---------- Studies: a lens, a briefcase, a microphone, a clipboard, a browser window, a ruler ---------- */
-  function zz(x, y) { return line("M" + x + " " + y + "h17l-17 19h17", 5.5) + line("M" + (x + 25) + " " + (y - 20) + "h11l-11 13h11", 4.5); }
-  function nap(ax, bx, y, mx, my) { return line("M" + (ax - 12) + " " + y + "q12 12 24 0M" + (bx - 12) + " " + y + "q12 12 24 0", 7) + line("M" + (mx - 6) + " " + my + "h12", 7); }
-  function up(ax, bx, y, mx, my, r) { return eye(ax, y, 0, -4, r) + eye(bx, y, 0, -4, r) + line("M" + (mx - 13) + " " + my + "q13 11 26 0", 7); }
+  /* ---------- Research: a briefcase, a microphone, a browser window and a clipboard ---------- */
+  function calm(ax, bx, y, mx, my, r) { return eye(ax, y, 0, -4, r) + eye(bx, y, 0, -4, r) + line("M" + (mx - 13) + " " + my + "q13 11 26 0", 7); }
   var STUDIES = {
-    audit: { w: 196, h: 212, z: [168, 14], at: [64, 116, 88, 90, 122],
-      body: line("M148 144l34 34", 26) + legs(66, 114, 166, 42) + '<circle cx="90" cy="90" r="86" fill="currentColor"/><circle cx="90" cy="90" r="65" fill="#CDBFFF"/><path d="M42 80a50 50 0 0 1 24-34" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>' },
-    business: { w: 196, h: 196, z: [158, 14], at: [68, 128, 114, 98, 146],
+    business: { w: 196, h: 196, at: [68, 128, 114, 98, 146],
       body: line("M68 44V26a14 14 0 0 1 14-14h32a14 14 0 0 1 14 14v18", 10) + legs(66, 130, 166, 26) + '<rect x="4" y="40" width="188" height="130" rx="20" fill="currentColor"/>' + line("M8 80h66M122 80h66", 5) + '<rect x="78" y="68" width="40" height="22" rx="7" fill="' + INK + '"/>' },
-    customers: { w: 150, h: 214, z: [130, 18], at: [54, 96, 84, 75, 118, 14],
+    customers: { w: 150, h: 214, at: [54, 96, 84, 75, 118, 14],
       body: line("M12 86v14a63 63 0 0 0 126 0V86", 8) + legs(56, 94, 158, 50) + '<rect x="24" y="4" width="102" height="150" rx="51" fill="currentColor"/>' + line("M54 28h42M44 46h62", 5) },
-    survey: { w: 156, h: 214, z: [156, -2], at: [52, 104, 72, 78, 104],
+    survey: { w: 156, h: 214, at: [52, 104, 72, 78, 104],
       body: legs(54, 102, 184, 26) + '<rect x="4" y="16" width="148" height="172" rx="20" fill="currentColor"/><rect x="46" y="4" width="64" height="26" rx="9" fill="' + INK + '"/>' + line("M28 138l7 8 13-15M64 140h62M28 164l7 8 13-15M64 166h42", 5) },
-    demo: { w: 206, h: 192, z: [176, -14], at: [68, 126, 84, 97, 118],
-      body: legs(66, 126, 148, 36) + '<rect x="4" y="6" width="188" height="146" rx="20" fill="currentColor"/>' + line("M8 40h180", 5) + '<g fill="' + INK + '"><circle cx="27" cy="24" r="5"/><circle cx="45" cy="24" r="5"/><circle cx="63" cy="24" r="5"/></g><path d="M156 112v62l15-13 10 24 14-6-10-23 20-2z" fill="#fff" stroke="' + INK + '" stroke-width="6" stroke-linejoin="round"/>' },
-    measure: { w: 100, h: 222, z: [100, -4], at: [34, 70, 96, 52, 128, 14],
-      body: legs(38, 64, 194, 24) + '<rect x="4" y="4" width="92" height="194" rx="16" fill="currentColor"/>' + line("M8 24h20M8 40h12M8 56h20M8 150h20M8 166h12M8 182h20", 5) }
+    demo: { w: 206, h: 192, at: [68, 126, 84, 97, 118],
+      body: legs(66, 126, 148, 36) + '<rect x="4" y="6" width="188" height="146" rx="20" fill="currentColor"/>' + line("M8 40h180", 5) + '<g fill="' + INK + '"><circle cx="27" cy="24" r="5"/><circle cx="45" cy="24" r="5"/><circle cx="63" cy="24" r="5"/></g><path d="M156 112v62l15-13 10 24 14-6-10-23 20-2z" fill="#fff" stroke="' + INK + '" stroke-width="6" stroke-linejoin="round"/>' }
   };
-  function study(id, awake) {
+  function study(id) {
     var f = STUDIES[id];
-    return '<svg class="face study study--' + id + (awake ? " is-awake" : "") + '" viewBox="0 0 ' + f.w + " " + f.h + '" style="--w:' + (f.w * 0.84).toFixed(1) + '" aria-hidden="true" focusable="false">' +
-      f.body + '<g class="nap">' + nap.apply(null, f.at) + zz(f.z[0], f.z[1]) + '</g><g class="up">' + up.apply(null, f.at) + "</g></svg>";
+    return '<svg class="face study study--' + id + '" viewBox="0 0 ' + f.w + " " + f.h + '" style="--w:' + (f.w * 0.84).toFixed(1) + '" aria-hidden="true" focusable="false">' + f.body + calm.apply(null, f.at) + "</svg>";
   }
 
   /* Eyes follow the pointer, or the control that has keyboard focus. */
@@ -90,7 +83,7 @@
   function look() {
     waiting = false;
     if (!target) return;
-    document.querySelectorAll(".choose .face:not(.is-happy), .guess .face, .detail .face:not(.is-happy)").forEach(function (svg) {
+    document.querySelectorAll(".choose .face:not(.is-happy), .asks .face, .detail .face:not(.is-happy)").forEach(function (svg) {
       var box = svg.getBoundingClientRect(), dx = target[0] - box.left - box.width / 2, dy = target[1] - box.top - box.height * 0.42;
       var far = Math.hypot(dx, dy) || 1, reach = Math.min(1, far / 160) * 7;
       svg.querySelectorAll(".pupil").forEach(function (p) { p.setAttribute("transform", "translate(" + (dx / far * reach).toFixed(1) + " " + Math.max(Number(p.getAttribute("data-low")), dy / far * reach).toFixed(1) + ")"); });

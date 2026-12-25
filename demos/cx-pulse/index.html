@@ -132,19 +132,18 @@
     </section>
   </section>
 
-  <!-- Research: the studies are asleep because none has been run yet. -->
+  <!-- Research: every character asks one open question, and its label says how the answer will be found. -->
   <section class="view" data-view="research" hidden>
     <div class="scene">
-      <div class="intro"><h1 tabindex="-1">Six studies, none run yet.</h1><p>Choose a study to wake it up and hear its question.</p></div>
-      <div class="choose"><div class="say" id="study-say" aria-live="polite"></div><ul class="crowd" id="studies"></ul></div>
+      <div class="intro"><h1 tabindex="-1">What I don’t know yet</h1><p>CX Pulse is still an idea. I have not tested it with real people. These are my four questions and how I will answer them.</p></div>
+      <ul class="asks">
+        <li data-study="business"><p class="question">Do companies know what complaints cost them?</p><p class="how"><b>Talk to managers</b> 6 to 8 people</p></li>
+        <li data-study="customers"><p class="question">Do customers stop writing because nobody answers?</p><p class="how"><b>Talk to customers</b> 8 to 10 people</p></li>
+        <li data-study="demo"><p class="question">Would people write again if they saw the status?</p><p class="how"><b>Let people try it</b> 10 people</p></li>
+        <li data-study="survey"><p class="question">Would banks and large companies pay for it?</p><p class="how"><b>Ask about the price</b> A short survey</p></li>
+      </ul>
+      <p class="plan-link"><a href="../../research-cx-pulse.html#research-plan" target="_top">See the full research plan</a></p>
     </div>
-    <!-- One assumption at a time. The studies beside it are the ones that will test it. -->
-    <section class="guess" id="guess" aria-labelledby="guess-title">
-      <div class="guess-text"><h2 id="guess-title">Four assumptions these studies will test</h2>
-        <p class="guess-line" id="guess-line" aria-live="polite"></p>
-        <div class="guess-nav"><button type="button" class="step step--back" id="guess-back" aria-label="Previous assumption"></button><button type="button" class="step" id="guess-on" aria-label="Next assumption"></button><p id="guess-count"></p></div></div>
-      <ul class="guess-by" id="guess-by" aria-label="Tested by"></ul>
-    </section>
   </section>
 
   <!-- Contact -->

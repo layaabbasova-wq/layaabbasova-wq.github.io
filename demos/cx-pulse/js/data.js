@@ -52,26 +52,9 @@
     { name: "Scale", monthly: 2000, limit: Infinity }        // from $24,000 a year
   ];
 
-  /* The planned studies: what each one asks, and who takes part. None has been run yet. */
-  var STUDIES = [
-    { id: "audit", name: "Competitor audit", asks: "Where are teams underserved today?", how: "4 to 5 platforms, such as Qualtrics and Medallia." },
-    { id: "business", name: "Business interviews", asks: "How do reviews become decisions, and what blocks them?", how: "6 to 8 managers, 35 minutes each." },
-    { id: "customers", name: "Customer interviews", asks: "Why do people write, and why do they stop?", how: "8 to 10 people who complained, 30 minutes each." },
-    { id: "survey", name: "Survey", asks: "Would people write again, and what price is fair?", how: "60 to 100 customers, plus 4 price questions for companies." },
-    { id: "demo", name: "Demo test", asks: "Do people finish the tasks and understand the status?", how: "5 business users and 5 customers." },
-    { id: "measure", name: "Measurement plan", asks: "How do we measure value on both sides?", how: "More problems lead to action, more reports get a reply, more customers stay." }
-  ];
-  /* side = who it is about, by = the studies that will test it. */
-  var GUESSES = [
-    { side: "company", text: "Teams can’t link complaints to money.", by: ["business"] },
-    { side: "customer", text: "Customers stop reporting because nobody answers.", by: ["survey", "customers"] },
-    { side: "customer", text: "Seeing the status makes people report again.", by: ["survey", "demo"] },
-    { side: "company", text: "Banks and other large companies would pay for this.", by: ["survey", "business"] }
-  ];
-
   function money(n) { return n >= 1000 ? "$" + Math.round(n / 1000) + "k" : "$" + Math.round(n); }
   function byId(id) { return PROBLEMS.filter(function (p) { return p.id === id; })[0]; }
   function loss(p) { return Math.round(p.customers * p.value * p.leave); }
 
-  window.CX = { PROBLEMS: PROBLEMS, TEAMS: TEAMS, REVIEWS: REVIEWS, MINE: MINE, PLANS: PLANS, STUDIES: STUDIES, GUESSES: GUESSES, FIRST: "fees", loss: loss, money: money, byId: byId };
+  window.CX = { PROBLEMS: PROBLEMS, TEAMS: TEAMS, REVIEWS: REVIEWS, MINE: MINE, PLANS: PLANS, FIRST: "fees", loss: loss, money: money, byId: byId };
 })();

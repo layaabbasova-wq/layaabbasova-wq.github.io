@@ -98,7 +98,6 @@
     box.style.setProperty("--tail-x", (middle - left) + "px");
     box.style.setProperty("--tail", Math.max(18, head.top - box.getBoundingClientRect().bottom + 2) + "px");
   }
-  function placeSays() { place($("say")); place($("study-say")); }
 
   all("[data-coin]").forEach(function (el) { el.insertAdjacentHTML("beforeend", draw(CX.byId("fees"), el.getAttribute("data-coin") === "happy")); });
 
@@ -348,35 +347,7 @@
   }, { threshold: 0.6 }).observe($("hill"));
 
   /* ---------- Research ---------- */
-  function wake(id, hop) {
-    var t = CX.STUDIES.filter(function (x) { return x.id === id; })[0];
-    all("#studies .who").forEach(function (b) {
-      var on = b.getAttribute("data-id") === id, face = b.querySelector(".face");
-      b.setAttribute("aria-pressed", String(on)); face.classList.toggle("is-awake", on); face.classList.toggle("jump", on && !!hop);
-    });
-    $("study-say").innerHTML = "<p>" + esc(t.asks) + '</p><p class="how">' + esc(t.how) + "</p>" + TAIL;
-    place($("study-say"));
-  }
-  $("studies").innerHTML = CX.STUDIES.map(function (t) {
-    return '<li><button type="button" class="who" data-id="' + t.id + '">' + window.CXFaces.study(t.id, false) + '<span class="who-label"><b>' + esc(t.name) + "</b></span></button></li>";
-  }).join("");
-  all("#studies .who").forEach(function (b) { b.addEventListener("click", function () { wake(b.getAttribute("data-id"), true); }); });
-  wake("customers");
-  /* One assumption fills the screen, with the studies that will test it beside it. */
-  var guess = 0;
-  function paintGuess(step) {
-    guess = (guess + step + CX.GUESSES.length) % CX.GUESSES.length;
-    var g = CX.GUESSES[guess];
-    $("guess").setAttribute("data-side", g.side);
-    $("guess-line").textContent = g.text; $("guess-count").textContent = guess + 1 + " of " + CX.GUESSES.length;
-    $("guess-by").innerHTML = g.by.map(function (id) {
-      var t = CX.STUDIES.filter(function (x) { return x.id === id; })[0];
-      return '<li' + (step ? ' class="jump"' : "") + ">" + window.CXFaces.study(id, true) + "<span>" + esc(t.name) + "</span></li>";
-    }).join("");
-  }
-  $("guess-back").addEventListener("click", function () { paintGuess(-1); });
-  $("guess-on").addEventListener("click", function () { paintGuess(1); });
-  paintGuess(0);
+  all("[data-study]").forEach(function (el) { el.querySelector(".how").insertAdjacentHTML("beforebegin", window.CXFaces.study(el.getAttribute("data-study"))); });
 
   /* ---------- Contact ---------- */
   $("contact-form").addEventListener("submit", function (e) {
@@ -412,7 +383,6 @@
     if (s.view === "reply") paintReply();
     if (s.view === "customer") paintCustomer();
     if (s.view === "plans") paintClimb();
-    if (s.view === "research") place($("study-say"));
     /* The browser bar takes the colour of the page. */
     var ground = window.getComputedStyle(document.querySelector(".bar")).backgroundColor;
     document.querySelector("meta[name=theme-color]").content = ground === "rgba(0, 0, 0, 0)" ? window.getComputedStyle(document.body).backgroundColor : ground;
@@ -489,11 +459,11 @@
     s = fresh(); choice = {}; changing = null; shown = null; $("a-value").value = $("a-leave").value = 100; fill($("a-value")); fill($("a-leave")); $("a-value-out").textContent = $("a-leave-out").textContent = "100%"; $("report-done").hidden = true;
     go("overview", "The demo starts again.");
   });
-  window.addEventListener("resize", function () { placeSays(); paintClimb(); fitFrame(); });
+  window.addEventListener("resize", function () { place($("say")); paintClimb(); fitFrame(); });
   if (window.ResizeObserver) new ResizeObserver(fitFrame).observe(document.body);
   var asked = embedded ? null : fromHash();
   if (asked && asked !== s.view && (asked !== "reply" || s.fixed[s.picked])) s.view = asked;
   all("input[type=range]").forEach(fill); paintPlans(); render();
   if (s.view === "reply") cheer();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { placeSays(); paintClimb(); fitFrame(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { place($("say")); paintClimb(); fitFrame(); });
 })();

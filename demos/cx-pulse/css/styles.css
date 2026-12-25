@@ -51,7 +51,7 @@ main { flex: 1; display: flex; flex-direction: column; }
 .view { flex: 1; }
 .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 26px; padding: 4px var(--edge) 8px; min-height: 52px; background: var(--white); font-size: 16px; color: var(--soft); }
 .foot p { margin-right: auto; }
-.foot .link { color: var(--ink); }
+.foot .link { color: var(--ink); } body:not([data-view="plans"]) .foot-plans { display: none; }
 
 /* ---------- Characters ---------- */
 .face { display: block; width: calc(var(--w) * var(--k)); height: auto; overflow: visible; color: #FF7346; transition: color .12s; }
@@ -154,7 +154,7 @@ output { float: right; font-weight: 700; font-variant-numeric: tabular-nums; }
 .line-bar { grid-column: 2 / -1; height: 6px; margin-top: 8px; }
 .line-bar i { display: block; height: 100%; background: var(--ink); border-radius: 0 3px 3px 0; transition: width .3s; }
 .line.is-done .line-bar i { background: var(--green); }
-.map p { display: flex; justify-content: space-between; margin: 0 0 6px; font-size: 16px; color: var(--soft); } .map .map-foot { margin: 6px 0 0; }
+.map p { display: flex; justify-content: space-between; margin: 0 0 6px; font-size: 16px; color: var(--soft); } .map .map-foot { margin: 6px 0 0; } .map .map-tip { margin: 12px 0 0; font-size: 18px; color: var(--ink); }
 .plot { position: relative; height: 400px; border: solid var(--ink); border-width: 0 0 2px 2px; }
 .plot-start { position: absolute; inset: 0 59% 46% 0; padding: 7px 12px; background: var(--mist); border-radius: 0 0 16px; font-size: 16px; font-weight: 700; }
 .dot { position: absolute; display: grid; justify-items: center; gap: 1px; transform: translate(-50%, 34%); padding: 0; border: 0; background: none; font-size: 16px; font-weight: 600; line-height: 1.2; cursor: pointer; border-radius: 10px; }
@@ -174,6 +174,7 @@ output { float: right; font-weight: 700; font-variant-numeric: tabular-nums; }
 .quotes li { padding: 9px 0 10px; border-top: 1px solid #CBDDEC; }
 .quotes q { display: block; line-height: 1.35; quotes: "“" "”"; }
 .quotes small { color: var(--soft); }
+.owner { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; margin-bottom: 10px; font-size: 19px; } .owner .link { font-size: 17px; }
 .closed { padding: 18px 20px 20px; background: var(--mint); border-radius: 16px; }
 .closed p { margin-top: 4px; font-size: 21px; }
 

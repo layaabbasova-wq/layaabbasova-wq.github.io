@@ -5,7 +5,7 @@
   var CX = window.CX, draw = window.CXFaces.draw;
   var $ = function (id) { return document.getElementById(id); };
   var all = function (q, root) { return Array.prototype.slice.call((root || document).querySelectorAll(q)); };
-  var KEY = "cxpulse.demo.v4";
+  var KEY = "cxpulse.demo.v5";
   var VIEWS = { overview: "Overview", workspace: "Workspace", reply: "Reply", customer: "Customer view", plans: "Plans", research: "Research", contact: "Contact" };
   var STEPS = ["sent", "read", "assigned", "fixed"];
   var still = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -25,7 +25,7 @@
   }
   function whole(s) {
     var known = function (o, test) { return o && Object.keys(o).every(function (id) { return CX.byId(id) && test(o[id]); }); };
-    var reply = function (x) { return x && x.team && x.note; };
+    var reply = function (x) { return x && x.team && x.note && x.said; };
     return s && VIEWS[s.view] && CX.byId(s.picked) && s.value >= 50 && s.leave >= 50 && known(s.team, String) && known(s.draft, function (x) { return typeof x === "string"; }) &&
       known(s.fixed, reply) && Array.isArray(s.log) && Array.isArray(s.reports) && s.reports.every(function (r) { return CX.byId(r.problem) && STEPS.indexOf(r.state) >= 0; }) &&
       (s.view !== "reply" || s.fixed[s.picked]);
@@ -43,6 +43,10 @@
   function open() { return CX.PROBLEMS.filter(function (p) { return !s.fixed[p.id]; }); }
   function lossLeft() { return open().reduce(function (sum, p) { return sum + loss(p); }, 0); }
   function effort(p) { return p.effort < 2 ? "Low effort" : p.effort < 4 ? "Medium effort" : "High effort"; }
+  function costAndEffort(p) {
+    var share = loss(p) / Math.max.apply(null, CX.PROBLEMS.map(loss));
+    return (share > 0.7 ? "High" : share > 0.35 ? "Medium" : "Low") + " cost, " + effort(p).toLowerCase();
+  }
   function reportsOf(id) { return s.reports.filter(function (r) { return r.problem === id && r.state !== "fixed"; }); }
   function move(id, state, extra) {
     reportsOf(id).forEach(function (r) {
@@ -57,7 +61,7 @@
     $("scene-title").textContent = !left ? "Every complaint got a reply." : left < CX.PROBLEMS.length ? "Which one is next?" : "Which complaint do you fix first?";
     $("scene-lead").textContent = !left ? "Five problems fixed, and the customers know what changed."
       : left < CX.PROBLEMS.length ? "The problems that are still open cost about " + CX.money(lossLeft()) + " a year."
-      : "CX Pulse shows banks and other large companies what each complaint costs. The bigger the face, the higher the cost.";
+      : "CX Pulse shows banks and other large companies what each complaint costs. Choose one. The bigger the face, the higher the cost.";
     $("crowd").innerHTML = CX.PROBLEMS.map(function (p) {
       var done = !!s.fixed[p.id], on = p.id === s.picked;
       return '<li><button type="button" class="who" data-id="' + p.id + '" aria-pressed="' + on + '">' + face(p, done, on) +
@@ -81,7 +85,7 @@
     var p = CX.byId(s.picked), done = s.fixed[p.id];
     $("say").innerHTML = "<p>“" + esc(done ? done.note : p.quote) + '”</p><div class="say-row">' +
       (done ? "<span>" + esc(done.team) + " team fixed it</span>"
-        : '<button type="button" class="btn" id="fix-this">Fix this ' + (open().length === CX.PROBLEMS.length ? "first" : "next") + "</button><span>" + effort(p) + "</span>") + "</div>" + TAIL;
+        : '<button type="button" class="btn" id="fix-this">Fix this ' + (open().length === CX.PROBLEMS.length ? "first" : "next") + "</button><span>" + costAndEffort(p) + "</span>") + "</div>" + TAIL;
     if (!done) $("fix-this").addEventListener("click", function () { toDetail = true; go("workspace"); });
     place($("say"));
   }
@@ -101,9 +105,13 @@
 
   /* ---------- Workspace ---------- */
   var toDetail = false;                  // on a phone, "Fix this first" and a sent report skip the list and open the problem itself
-  function paintWorkspace() { move(s.picked, "read"); save(); paintRows(); paintMap(); paintDetail(); }
+  var choice = {}, changing = null;      // the team that is marked but not confirmed yet, and the problem that is moving to another team
+  function paintWorkspace() {
+    var team = s.team[s.picked];
+    move(s.picked, team ? "assigned" : "read", team ? { team: team } : null); save(); paintRows(); paintMap(); paintDetail();
+  }
   function pick(id, from) {
-    s.picked = id; paintWorkspace();
+    s.picked = id; changing = null; paintWorkspace();
     document.querySelector(from + '[data-id="' + id + '"]').focus({ preventScroll: true });
     $("announce").textContent = CX.byId(id).name + " is open.";
     if (window.innerWidth < 900) $("detail").scrollIntoView({ behavior: still.matches ? "auto" : "smooth", block: "start" });
@@ -135,8 +143,8 @@
   }
   function days(n) { return n === 1 ? "1 day ago" : n + " days ago"; }
   function paintDetail() {
-    var p = CX.byId(s.picked), done = s.fixed[p.id];
-    var fromApp = s.reports.filter(function (r) { return r.problem === p.id; }).reverse().map(function (r) { return { text: r.text, meta: "Orbit Pay app" + (r.fresh ? ", just now" : "") }; });
+    var p = CX.byId(s.picked), done = s.fixed[p.id], team = s.team[p.id], marked = choice[p.id] || team || p.team;
+    var fromApp = s.reports.filter(function (r) { return r.problem === p.id && !r.review; }).reverse().map(function (r) { return { text: r.text, meta: "Orbit Pay app" + (r.fresh ? ", just now" : "") }; });
     var reviews = fromApp.filter(function (r) { return /just now/.test(r.meta); }).concat(CX.REVIEWS.filter(function (r) { return r.problem === p.id; }).map(function (r) {
       return { text: r.text, meta: r.channel + ", " + r.stars + " of 5 stars, " + days(r.days) };
     }), fromApp.filter(function (r) { return !/just now/.test(r.meta); }));
@@ -146,30 +154,40 @@
       '<div class="quotes-head"><h3>What customers say</h3><button type="button" class="link" id="all-quotes" aria-expanded="false" aria-controls="quotes"' + (reviews.length > 1 ? "" : " hidden") + ">Show all " + reviews.length + '</button></div><ul class="quotes" id="quotes">' +
       reviews.map(function (r, i) { return "<li" + (i > 0 ? " hidden" : "") + "><q>" + esc(r.text) + "</q><small>" + esc(r.meta) + "</small></li>"; }).join("") + "</ul>" +
       (done ? '<div class="closed"><h3>' + esc(done.team) + " team fixed it</h3><p>“" + esc(done.note) + '”</p><div class="row"><a class="btn btn--line" href="#customer" data-go="customer">Open the customer view</a></div></div>'
-        : '<form id="fix-form" novalidate><fieldset class="pills"><legend>Which team fixes it?</legend><div>' + CX.TEAMS.map(function (t) {
-          return '<label><input type="radio" name="team" value="' + t + '"' + (t === (s.team[p.id] || p.team) ? " checked" : "") + "><span>" + t + "</span></label>";
-        }).join("") + '</div></fieldset><label class="field" for="note">What will you tell the customer?</label><textarea id="note" rows="2" maxlength="90" aria-describedby="note-error">' +
-          esc(s.draft[p.id] == null ? p.note : s.draft[p.id]) + '</textarea><p class="error" id="note-error" role="alert"></p><div class="row"><button type="submit" class="btn">Send the reply</button></div></form>');
+        : !team || changing === p.id ? '<form id="team-form"><fieldset class="pills"><legend>Which team fixes it?</legend><div>' + CX.TEAMS.map(function (t) {
+          return '<label><input type="radio" name="team" value="' + t + '"' + (t === marked ? " checked" : "") + "><span>" + t + "</span></label>";
+        }).join("") + '</div></fieldset><button type="submit" class="btn" id="give">Give it to ' + marked + "</button></form>"
+        : '<form id="fix-form" novalidate><p class="owner" id="owner" tabindex="-1"><b>' + team + ' team has it.</b> <button type="button" class="link" id="change-team">Change team</button></p><label class="field" for="note">What will you tell the customer?</label><textarea id="note" rows="2" maxlength="90" aria-describedby="note-error">' +
+          esc(s.draft[p.id] == null ? p.note : s.draft[p.id]) + '</textarea><p class="error" id="note-error" role="alert"></p><div class="row"><button type="submit" class="btn">Mark as fixed and reply</button></div></form>');
     $("all-quotes").addEventListener("click", function () {
       var more = this.getAttribute("aria-expanded") !== "true";
       this.setAttribute("aria-expanded", String(more)); this.textContent = more ? "Show fewer" : "Show all " + reviews.length;
       all("#quotes li").forEach(function (li, i) { li.hidden = !more && i > 0; });
     });
     if (done) return;
-    $("fix-form").addEventListener("change", function (e) {
-      if (e.target.name !== "team") return;
-      s.team[p.id] = e.target.value; move(p.id, "assigned", { team: e.target.value }); save(); paintRows();
-    });
+    if ($("team-form")) {
+      $("team-form").addEventListener("change", function (e) { choice[p.id] = e.target.value; $("give").textContent = "Give it to " + e.target.value; });
+      $("team-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        s.team[p.id] = document.querySelector("[name=team]:checked").value; delete choice[p.id]; changing = null;
+        paintWorkspace(); $("owner").focus({ preventScroll: true });
+      });
+      return;
+    }
+    $("change-team").addEventListener("click", function () { changing = p.id; paintDetail(); document.querySelector("[name=team]:checked").focus({ preventScroll: true }); });
     $("note").addEventListener("input", function () { s.draft[p.id] = this.value; save(); });
     $("fix-form").addEventListener("submit", function (e) {
       e.preventDefault();
-      var text = $("note").value.trim(), team = document.querySelector("[name=team]:checked").value;
+      var text = $("note").value.trim();
       if (!required("note", text, "Write what changed so the customer can read it.")) return;
-      s.fixed[p.id] = { team: team, note: text };
+      /* The customer gets an answer to their own words. Without a report from them, a review stands in for it. */
+      if (!reportsOf(p.id).length) s.reports.push({ problem: p.id, text: p.quote, state: "read", review: true });
+      var said = reportsOf(p.id).pop().text;
+      s.fixed[p.id] = { team: team, note: text, said: said };
       move(p.id, "fixed", { team: team, note: text });
-      s.log.unshift({ said: p.quote, did: text });
+      s.log.unshift({ said: said, did: text });
       delete s.team[p.id]; delete s.draft[p.id];
-      go("reply", "Reply sent. About " + CX.money(lossLeft()) + " a year is still at risk.");
+      go("reply", "Marked as fixed. About " + CX.money(lossLeft()) + " a year is still at risk.");
     });
   }
   function required(id, ok, message) {
@@ -200,7 +218,7 @@
   /* ---------- Reply ---------- */
   function paintReply() {
     var p = CX.byId(s.picked), done = s.fixed[p.id];
-    $("phone").innerHTML = '<p class="phone-app">Orbit Pay</p><p class="phone-said">You wrote: “' + esc(p.quote) + '”</p><h2 class="phone-note' + (done.note.length > 44 ? " is-long" : "") + '">' + esc(done.note) + "</h2>" +
+    $("phone").innerHTML = '<p class="phone-app">Orbit Pay</p><p class="phone-said">You wrote: “' + esc(done.said) + '”</p><h2 class="phone-note' + (done.note.length > 44 ? " is-long" : "") + '">' + esc(done.note) + "</h2>" +
       '<p class="phone-by">' + esc(done.team) + " team fixed it.</p>" + face(p, still.matches, true);
     $("reply-lead").textContent = "The estimated loss drops from " + CX.money(lossLeft() + loss(p)) + " to " + CX.money(lossLeft()) + " a year.";
     $("next").textContent = open().length ? "Fix the next one" : "See all five";
@@ -240,6 +258,14 @@
   /* Firefox fills a slider by itself. Other browsers read --fill. */
   function fill(r) { r.style.setProperty("--fill", (r.value - r.min) / (r.max - r.min) * 100 + "%"); }
   document.addEventListener("input", function (e) { if (e.target.type === "range") fill(e.target); });
+  /* A finger that scrolls the page over a slider does not move it. The browser cancels the touch when it starts to scroll. */
+  var held = null;
+  document.addEventListener("pointerdown", function (e) { held = e.target.type === "range" ? e.target.value : null; }, true);
+  document.addEventListener("pointercancel", function (e) {
+    var r = e.target;
+    if (r.type !== "range" || held === null || r.value === held) return;
+    r.value = held; r.dispatchEvent(new Event("input", { bubbles: true }));
+  }, true);
   /* The slider steps through round numbers. A crowd of complaints, one face for every 1,000 reviews,
      walks into the plan that has room for it. */
   var STOPS = [1000, 2000, 3000, 4000, 5000, 6000, 8000, 10000, 12000, 15000, 20000, 25000, 30000, 40000];
@@ -297,9 +323,9 @@
     var L = edge + band / 2, top = small ? 108 : 132, u = (H - top - (small ? 92 : 112)) / (4500 + earned(24)), zero = top + earned(24) * u;
     var x = function (m) { return L + m / 24 * (W - 2 * L); }, y = function (v) { return zero - v * u; }, d = "", back = 0;
     for (var m = 0; m <= 24; m += 0.5) d += (m ? "L" : "M") + x(m).toFixed(1) + " " + y(earned(m)).toFixed(1);
-    while (earned(back) < 0) back += 0.05;
+    while (earned(back) < 0) back += 0.01;
     var road = function (side, colour, dash) { return '<g clip-path="url(#' + side + ')" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '" stroke="' + colour + '" stroke-width="' + band + '"/><path d="' + d + '" stroke="' + dash + '" stroke-width="3" stroke-dasharray="1 12"/></g>'; };
-    var pole = x(back) - band / 2 - (small ? 9 : 20), high = small ? 40 : 92, flag = small ? 92 : 116;
+    var pole = x(back), high = small ? 74 : 92, flag = small ? 92 : 116;
     var note = function (tx, ty, text, colour, anchor) { return '<text x="' + tx + '" y="' + ty + '" fill="' + colour + '" text-anchor="' + anchor + '">' + text + "</text>"; };
     $("ground").innerHTML = '<svg width="' + W + '" height="' + H + '"><defs><clipPath id="over"><rect width="' + W + '" height="' + zero + '"/></clipPath><clipPath id="under"><rect y="' + zero + '" width="' + W + '" height="' + (H - zero) + '"/></clipPath></defs>' +
       '<rect y="' + zero + '" width="' + W + '" height="' + (H - zero) + '" fill="#1A1238"/>' + road("over", "#fff", "#1A1238") + road("under", "#43366F", "#fff") +
@@ -314,7 +340,9 @@
     $("climber").style.setProperty("--coin", (small ? 54 : 84) + "px");
     tag.style.setProperty("--lift", below ? (small ? 38 : 60) + "px" : "calc(-100% - " + (small ? 36 : 54) + "px)");
     var half = tag.offsetWidth / 2, room = small ? 8 : 16;
-    tag.style.setProperty("--shift", Math.max(room + half - x(month), Math.min(0, W - room - half - x(month))) + "px");
+    /* The amount stays beside the flag, never on it. */
+    var least = !spent && month < 18 ? pole + 12 : room;
+    tag.style.setProperty("--shift", Math.max(least + half - x(month), Math.min(0, W - room - half - x(month))) + "px");
     $("f-month").style.left = L - 45 + "px"; $("f-month").style.width = W - 2 * L + 90 + "px";     // the hidden knob is 90px wide and sits on the coin
     $("f-month").setAttribute("aria-valuetext", signed(value) + " " + (month ? after : "at the start"));
   }
@@ -446,7 +474,7 @@
   $("open-sums").addEventListener("click", function () { openBox($("sums"), this); });
   all("dialog").forEach(function (box) { box.addEventListener("click", function (e) { if (e.target === box) box.close(); }); });
   $("restart").addEventListener("click", function () {
-    s = fresh(); shown = null; $("a-value").value = $("a-leave").value = 100; fill($("a-value")); fill($("a-leave")); $("a-value-out").textContent = $("a-leave-out").textContent = "100%"; $("report-done").hidden = true;
+    s = fresh(); choice = {}; changing = null; shown = null; $("a-value").value = $("a-leave").value = 100; fill($("a-value")); fill($("a-leave")); $("a-value-out").textContent = $("a-leave-out").textContent = "100%"; $("report-done").hidden = true;
     all("[name=sort]").forEach(function (r) { r.checked = r.value === s.sort; });
     go("overview", "The demo starts again.");
   });

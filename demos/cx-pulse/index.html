@@ -33,7 +33,7 @@
     <div class="scene">
       <div class="intro">
         <h1 id="scene-title" tabindex="-1">Which complaint do you fix first?</h1>
-        <p id="scene-lead">CX Pulse shows banks and other large companies what each complaint costs. The bigger the face, the higher the cost.</p>
+        <p id="scene-lead">CX Pulse shows banks and other large companies what each complaint costs. Choose one. The bigger the face, the higher the cost.</p>
       </div>
       <div class="choose"><div class="say" id="say" aria-live="polite"></div><ul class="crowd" id="crowd"></ul></div>
     </div>
@@ -67,6 +67,7 @@
           <p>High cost</p>
           <div class="plot" id="plot"></div>
           <p class="map-foot"><span>Low effort</span><span>High effort</span></p>
+          <p class="map-tip">Start with what costs a lot and is easy to fix.</p>
         </div>
       </div>
       <article class="detail" id="detail" aria-labelledby="detail-title"></article>
@@ -129,15 +130,15 @@
         <p id="f-verdict" role="status"></p></div>
     </section>
     <section class="climb" aria-labelledby="climb-title">
-      <div class="climb-text"><h2 id="climb-title">One Growth customer could pay back in about 11 months</h2><p>Drag the coin through two years.</p></div>
+      <div class="climb-text"><h2 id="climb-title">One Growth customer could pay back in month 12</h2><p>Drag the coin through two years.</p></div>
       <div class="hill" id="hill"><div id="ground" aria-hidden="true"></div><input type="range" id="f-month" min="0" max="24" value="12" aria-label="Months after winning the customer"><div class="climber" id="climber" aria-hidden="true"></div></div>
-      <div class="climb-note"><p>Winning a customer costs $4,500. About $439 a month comes back.</p><button type="button" class="link" id="open-sums">How is this estimated?</button></div>
+      <div class="climb-note"><p>Winning a customer costs $4,500. About $439 comes back in month 1, then a little less as some customers leave.</p><button type="button" class="link" id="open-sums">How is this estimated?</button></div>
     </section>
     <section class="sec market" aria-label="The market">
       <div><h2>The market could double by 2032</h2>
         <div class="coins"><p class="coin"><b>$15.78B</b> <span>in 2026</span></p><p class="coin coin--late"><b>$34.02B</b> <span>in 2032</span></p></div>
         <p>A forecast for customer experience management by <a href="https://tools.prnewswire.com/en-us/live/20813/release/20260708EN00215" target="_blank" rel="noopener">MarketsandMarkets</a>. Other firms publish different numbers.</p></div>
-      <div><h2>What companies pay a year</h2>
+      <div><h2>How the planned price compares</h2>
         <ul class="bars"><li class="is-other"><p>Qualtrics, median contract <b>About $28,500</b></p><i style="width:100%"></i></li><li><p>CX Pulse Scale <b>From $24,000</b></p><i style="width:84.2%"></i></li><li><p>CX Pulse Growth <b>$6,588</b></p><i style="width:23.1%"></i></li></ul>
         <p>The Qualtrics number comes from <a href="https://www.vendr.com/marketplace/qualtrics" target="_blank" rel="noopener">Vendr</a>. It is a rough guide, because contracts differ in size.</p></div>
     </section>
@@ -188,7 +189,7 @@
 </main>
 
 <footer class="foot">
-  <p>A concept by Laya Abbasova. Orbit Pay is a fictional company, and all numbers are sample data.</p>
+  <p>A concept by Laya Abbasova. Orbit Pay is a fictional company with sample data.<span class="foot-plans"> The market numbers are real and name their source.</span></p>
   <button type="button" class="link" id="restart" hidden>Start again</button>
 </footer>
 
@@ -217,7 +218,7 @@
       <tr><th scope="row">Customers lost each year</th><td>Assumption</td><td>20%</td></tr>
       <tr><th scope="row">Lifetime gross profit</th><td>$6,588 × 0.8 ÷ 0.2</td><td>$26,352</td></tr>
       <tr><th scope="row">Profit compared with cost</th><td>$26,352 ÷ $4,500</td><td>About 5.9 times</td></tr>
-      <tr><th scope="row">Time to earn back the cost</th><td>$4,500 ÷ ($6,588 × 0.8 ÷ 12), later if some leave</td><td>10 to 11 months</td></tr></tbody></table>
+      <tr><th scope="row">Time to earn back the cost</th><td>$6,588 × 0.8 ÷ 12 is $439 a month, less as some leave</td><td>In month 12</td></tr></tbody></table>
   </div>
   <form method="dialog"><button class="btn">Close</button></form>
 </dialog>

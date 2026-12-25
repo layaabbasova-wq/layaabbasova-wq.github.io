@@ -1,262 +1,206 @@
-/* The guided demo: one report travels from the customer's phone to the team's screen and back.
-   Step 1 Report, 2 Decide, 3 Fix, 4 See the result. "#explore" opens the full team screen. */
+/* The demo has three screens: choose a complaint, fix it, and see the reply on the customer's
+   phone. It then returns to the first screen, where the fixed complaint smiles. */
 (function () {
   "use strict";
-  var CX = window.CX, S = window.CXState;
+  var CX = window.CX, draw = window.CXFaces.draw;
   var $ = function (id) { return document.getElementById(id); };
-  var story = CX.STORY, storyProblem = CX.byId(story.problem);
+  var KEY = "cxpulse.demo.v3";
+  var still = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var frame = null;                      // set when the case page shows the demo inside itself
+  try { frame = window.frameElement; } catch (e) { /* embedded by another site */ }
+  if (window.self !== window.top) document.documentElement.classList.add("is-embedded");
 
-  var STEPS = {
-    1: { side: "customer", title: "A customer reports a problem", text: "The form is filled in. Change it or just send it." },
-    2: { side: "team", title: "The team chooses what to fix first", text: "The new report is now on the team’s screen." },
-    3: { side: "team", title: "The team fixes it and says what changed", text: "The customer will read this note." },
-    4: { side: "customer", title: "The customer sees what changed", text: "Same report, now with an answer." }
-  };
-  var TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
-  function esc(s) {
-    return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+  /* ---------- State ---------- */
+  function fresh() { return { screen: "choose", picked: CX.FIRST, team: null, note: null, fixed: {} }; }
+  /* A full-page visit keeps its place after a reload. If storage is blocked, it lives in memory. */
+  function read() {
+    if (frame) return null;
+    try {
+      var s = JSON.parse(window.sessionStorage.getItem(KEY));
+      var whole = s && CX.byId(s.picked) && s.fixed && Object.keys(s.fixed).every(function (id) { return CX.byId(id) && s.fixed[id].note && s.fixed[id].team; });
+      if (whole && (s.screen === "choose" || (s.screen === "fix" && s.team && !s.fixed[s.picked]) || (s.screen === "reply" && s.fixed[s.picked]))) return s;
+    } catch (e) { /* blocked or damaged: start fresh */ }
+    return null;
   }
-  function count(n) { return n.toLocaleString("en-US"); }
-  function percent(x) { return Math.round(x * 100) + "%"; }
-  function byLoss(custom) {
-    return CX.PROBLEMS.slice().sort(function (a, b) { return CX.loss(b, custom[b.id]) - CX.loss(a, custom[a.id]); });
-  }
-  function formula(p, c) {
-    c = c || p;
-    return count(p.customers) + " customers affected × $" + c.value + " a year each × " + percent(c.leave) +
-      " added chance of leaving = about " + CX.money(CX.loss(p, c)) + " a year.";
-  }
+  var s = read() || fresh();
+  function save() { if (!frame) try { window.sessionStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* memory only */ } }
 
-  /* ---------- The customer's phone ---------- */
-  function formHtml(s) {
-    var rating = [1, 2, 3, 4, 5].map(function (n) {
-      return '<label><input type="radio" name="rating" value="' + n + '"' + (s.rating === n ? " checked" : "") + "><span>" + n + "</span></label>";
-    }).join("");
-    return '<h3 class="app-title">Report a problem</h3>' +
-      '<form id="report-form" novalidate>' +
-      '<p class="fact"><span>Topic</span><b>' + esc(story.topic) + "</b></p>" +
-      '<fieldset class="rating"><legend>How was it? <small>1 is poor, 5 is great</small></legend><div>' + rating + "</div></fieldset>" +
-      '<div class="field"><label for="report-text">What happened?</label>' +
-      '<textarea id="report-text" class="fly-report" rows="4" maxlength="160" aria-describedby="report-error">' + esc(s.text) + "</textarea>" +
-      '<p class="error" id="report-error" role="alert"></p></div>' +
-      '<button type="submit" class="btn btn--side">Send report</button></form>';
-  }
-  function statusHtml(s) {
-    var done = s.step;          // step 2: sent and read, step 3: and assigned, step 4: and fixed
-    var rows = [
-      ["Sent", "You sent this report"],
-      ["Read", "The team opened it"],
-      ["Assigned", s.owner + " is working on it"],
-      ["Fixed", "Read what changed below"]
-    ];
-    if (s.step === 4) rows[2][1] = s.owner + " fixed it";
-    return '<ol class="status" aria-label="Status of the report">' + rows.map(function (r, i) {
-      var on = i < done;
-      return '<li class="' + (on ? "is-done" : "") + (i === 3 && on ? " is-fixed" : "") + (i === done - 1 ? " is-latest" : "") + '">' +
-        '<span class="status-mark">' + (on ? TICK : "") + "</span><span><b>" + r[0] + "</b><small>" + esc(on ? r[1] : "Not yet") + "</small></span></li>";
-    }).join("") + "</ol>";
-  }
-  function phoneHtml(s) {
-    var top = '<p class="app-bar">Orbit Pay</p>';
-    if (s.step === 1) return top + formHtml(s);
-    return top + '<h3 class="app-title">Your report</h3>' +
-      '<blockquote class="quote">“' + esc(s.text) + "”</blockquote>" + statusHtml(s) +
-      (s.step === 4 ? '<div class="answer fly-note"><b>What changed</b><p>' + esc(s.note) + "</p></div>" : "");
-  }
+  function open() { return CX.PROBLEMS.filter(function (p) { return !s.fixed[p.id]; }); }
+  function lossLeft() { return open().reduce(function (sum, p) { return sum + CX.loss(p); }, 0); }
 
-  /* ---------- The team's screen ---------- */
-  function rowHtml(p, s, most) {
-    var isStory = p.id === story.problem, fixed = isStory && s.step === 4, picked = isStory && s.step === 2;
-    var loss = CX.loss(p);
-    return '<li class="row' + (picked ? " is-picked" : "") + (fixed ? " is-fixed" : "") + '"><div class="row-top">' +
-      '<div class="row-name"><h4>' + esc(p.name) + "</h4><p>" + count(p.customers) + " customers affected</p></div>" +
-      (fixed ? '<p class="done-tag">' + TICK + "Fixed</p>"
-        : '<div class="row-loss"><b>' + CX.money(loss) + '</b><i style="--w:' + Math.round(loss / most * 100) + '%"></i></div><p class="row-effort">' + CX.effort(p) + " effort</p>") +
-      "</div>" + (picked ? pickedHtml(s) : "") + "</li>";
+  /* ---------- Screens ---------- */
+  function face(p, happy, active) { return draw(p, happy).replace("<svg ", active ? '<svg data-active ' : "<svg "); }
+
+  function chooseHtml() {
+    return '<div class="choose"><ul class="crowd">' + CX.PROBLEMS.map(function (p) {
+      var done = !!s.fixed[p.id], on = p.id === s.picked;
+      return '<li><button type="button" class="who" data-id="' + p.id + '" aria-pressed="' + on + '">' + face(p, done, on) +
+        '<span class="who-label"><b>' + esc(p.name) + "</b><small>" + (done ? "Fixed" : CX.money(CX.loss(p)) + " a year") + "</small></span></button></li>";
+    }).join("") + '</ul><div class="say" id="say" aria-live="polite"></div></div>';
   }
-  function pickedHtml(s) {
-    return '<div class="picked"><div class="new-report fly-report"><b>New report</b><p>“' + esc(s.text) + "”</p></div>" +
-      '<div class="advice"><p>Close to the top in cost, and the quickest to fix.</p>' +
-      '<button type="button" class="btn btn--side" id="fix-first">Fix this first</button></div>' + estimateHtml() + "</div>";
+  function sayHtml() {
+    var p = CX.byId(s.picked), done = s.fixed[p.id];
+    var tail = '<svg class="say-tail" viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H60L22 100Z" fill="#fff"/></svg>';
+    if (done) return "<p>“" + esc(done.note) + '”</p><div class="say-row"><span>' + esc(done.team) + " team fixed it</span></div>" + tail;
+    return "<p>“" + esc(p.quote) + '”</p><div class="say-row"><button type="button" class="btn" id="fix-this">Fix this ' + (open().length === CX.PROBLEMS.length ? "first" : "next") +
+      "</button><span>" + p.effort + " effort</span></div>" + tail;
   }
-  function estimateHtml() {
-    return '<details class="more"><summary>How is this estimated?</summary><p>' + formula(storyProblem) + " This is an estimate from sample data.</p></details>";
+  function fixHtml() {
+    var p = CX.byId(s.picked);
+    return '<div class="fix"><div class="fix-who"><blockquote class="quote">“' + esc(p.quote) + "”</blockquote>" + face(p, false, true) + "</div>" +
+      '<form class="panel" id="fix-form" novalidate>' +
+      '<fieldset class="teams"><legend>Which team fixes it?</legend><div>' + CX.TEAMS.map(function (t) {
+        return '<label><input type="radio" name="team" value="' + t + '"' + (t === s.team ? " checked" : "") + "><span>" + t + "</span></label>";
+      }).join("") + "</div></fieldset>" +
+      '<label class="field" for="note">What will you tell the customer?</label>' +
+      '<textarea id="note" rows="2" maxlength="90" aria-describedby="note-error">' + esc(s.note) + "</textarea>" +
+      '<p class="error" id="note-error" role="alert"></p>' +
+      '<div class="panel-row"><button type="submit" class="btn">Send the reply</button><button type="button" class="link" id="other">Choose another one</button></div></form></div>';
   }
-  function listHtml(s) {
-    var top = byLoss({}).slice(0, 3), most = CX.loss(top[0]);
-    return '<div class="window-head"><h3>Problems by estimated yearly loss</h3><p>Top 3, sample data</p></div>' +
-      '<ul class="rows">' + top.map(function (p) { return rowHtml(p, s, most); }).join("") + "</ul>";
-  }
-  function fixHtml(s) {
-    var owners = CX.OWNERS.map(function (o) { return "<option" + (o === s.owner ? " selected" : "") + ">" + esc(o) + "</option>"; }).join("");
-    return '<div class="window-head"><h3>' + esc(storyProblem.name) + "</h3><p>Sample data</p></div>" +
-      '<div class="fix"><div class="fix-why"><div class="new-report fly-report"><b>Customer’s words</b><p>“' + esc(s.text) + "”</p></div>" +
-      '<dl class="figures"><div><dt>Estimated yearly loss</dt><dd>' + CX.money(CX.loss(storyProblem)) + "</dd></div><div><dt>Effort to fix</dt><dd>" + CX.effort(storyProblem) + "</dd></div></dl>" + estimateHtml() + "</div>" +
-      '<form id="fix-form" novalidate><div class="field"><label for="owner">Owner</label><select id="owner">' + owners + "</select></div>" +
-      '<div class="field"><label for="note">What changed? <small>The customer reads this</small></label>' +
-      '<textarea id="note" class="fly-note" rows="3" maxlength="160" aria-describedby="note-error">' + esc(s.note) + "</textarea>" +
-      '<p class="error" id="note-error" role="alert"></p></div>' +
-      '<button type="submit" class="btn btn--side">Mark as fixed</button></form></div>';
+  function replyHtml() {
+    var p = CX.byId(s.picked), done = s.fixed[p.id], left = open().length;
+    return '<div class="reply"><div class="phone"><p class="phone-app">Orbit Pay</p>' +
+      '<p class="phone-said">You wrote: “' + esc(p.quote) + "”</p>" +
+      '<h2 class="phone-note' + (done.note.length > 52 ? " is-long" : "") + '">' + esc(done.note) + "</h2>" +
+      '<p class="phone-by">' + esc(done.team) + " team fixed it.</p>" + face(p, still.matches, true) + "</div>" +
+      '<div class="reply-row"><button type="button" class="btn" id="next">' + (left ? "Fix the next one" : "See everyone") + "</button>" +
+      '<a class="btn btn--line only-page" href="../../research-cx-pulse.html">Read the case study</a></div></div>';
   }
 
-  /* ---------- Wiring ---------- */
-  function required(field, error, message) {
-    var ok = field.value.trim().length > 0;
-    error.textContent = ok ? "" : message;
-    if (ok) field.removeAttribute("aria-invalid"); else { field.setAttribute("aria-invalid", "true"); field.focus(); }
-    return ok;
-  }
-  function wire() {
-    var report = $("report-form"), fix = $("fix-form"), first = $("fix-first");
-    if (report) {
-      report.addEventListener("change", function (e) { if (e.target.name === "rating") S.set({ rating: Number(e.target.value) }); });
-      $("report-text").addEventListener("input", function () { S.set({ text: this.value }); });
-      report.addEventListener("submit", function (e) {
-        e.preventDefault();
-        if (required($("report-text"), $("report-error"), "Write a few words so the team can help.")) go(2, "Report sent. The team opened it.");
-      });
-    }
-    if (first) first.addEventListener("click", function () { go(3, "Assigned to the " + S.get().owner + ". The customer sees the new status."); });
-    if (fix) {
-      $("owner").addEventListener("change", function () { S.set({ owner: this.value }); $("phone").innerHTML = phoneHtml(S.get()); });
-      $("note").addEventListener("input", function () { S.set({ note: this.value }); });
-      fix.addEventListener("submit", function (e) {
-        e.preventDefault();
-        if (required($("note"), $("note-error"), "Write what changed so the customer can read it.")) go(4, "Marked as fixed. The customer sees what changed.");
-      });
-    }
+  function words() {
+    var left = open().length;
+    if (s.screen === "fix") return ["Fix it, then say what changed.", "The customer who complained will read your reply."];
+    if (s.screen === "reply") return ["The customer gets your reply.", "The same person who complained now knows what changed."];
+    if (!left) return ["Every complaint got a reply.", "Five problems fixed, and the customers know what changed."];
+    if (left < CX.PROBLEMS.length) return ["Which one is next?", (left === 1 ? "One complaint is" : ["", "", "Two", "Three", "Four"][left] + " complaints are") + " still waiting."];
+    return ["Which complaint do you fix first?", "Each face is a complaint. The bigger it is, the more it costs."];
   }
 
-  function heading(title, text) { $("step-title").textContent = title; $("step-text").textContent = text; }
-
+  /* ---------- Drawing and wiring ---------- */
   function render() {
-    var s = S.get(), exploring = window.location.hash === "#explore", info = STEPS[s.step];
-    document.body.setAttribute("data-step", exploring ? "explore" : String(s.step));
-    $("stage").hidden = exploring;
-    $("explore-view").hidden = !exploring;
-    $("end").hidden = exploring || s.step !== 4;
-    $("steps").querySelectorAll("li").forEach(function (li, i) {
-      li.classList.toggle("is-past", i + 1 < s.step || (exploring && i + 1 === s.step));
-      if (!exploring && i + 1 === s.step) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+    document.body.setAttribute("data-screen", s.screen);
+    var w = words();
+    $("title").textContent = w[0];
+    $("lead").textContent = w[1];
+    $("restart").hidden = open().length === CX.PROBLEMS.length && s.screen === "choose";
+    $("screen").innerHTML = s.screen === "choose" ? chooseHtml() : s.screen === "fix" ? fixHtml() : replyHtml();
+    if (s.screen === "choose") { paintSay(); wireChoose(); }
+    if (s.screen === "fix") wireFix();
+    if (s.screen === "reply") $("next").addEventListener("click", function () {
+      var next = open().sort(function (a, b) { return CX.loss(b) - CX.loss(a); })[0];
+      if (next) s.picked = next.id;
+      go("choose", "");
     });
-    if (exploring) {
-      heading("The team screen", "Choose a problem to see its estimate and its reports. All numbers are sample data.");
-      renderExplore();
-      return;
-    }
-    heading(info.title, info.text);
-    $("phone").innerHTML = phoneHtml(s);
-    $("team").innerHTML = s.step === 3 ? fixHtml(s) : listHtml(s);
-    ["customer", "team"].forEach(function (side) {
-      var box = $("side-" + side), active = info.side === side;
-      box.classList.toggle("is-active", active);
-      box.inert = !active;
+    fitFrame();
+  }
+  function wireChoose() {
+    document.querySelectorAll(".who").forEach(function (b) {
+      b.addEventListener("click", function () {
+        s.picked = b.getAttribute("data-id"); save();
+        document.querySelectorAll(".who").forEach(function (o) {
+          var on = o === b, svg = o.querySelector(".face");
+          o.setAttribute("aria-pressed", String(on));
+          if (on) svg.setAttribute("data-active", ""); else svg.removeAttribute("data-active");
+        });
+        b.classList.remove("hop"); void b.offsetWidth; b.classList.add("hop");
+        paintSay(); fitFrame();
+      });
     });
-    wire();
+  }
+  /* The speech bubble hangs above the chosen character, and its tail reaches the character's head. */
+  function paintSay() {
+    var box = $("say");
+    box.innerHTML = sayHtml();
+    var start = $("fix-this");
+    if (start) start.addEventListener("click", function () {
+      var p = CX.byId(s.picked);
+      s.team = p.team; s.note = p.note;
+      go("fix", "");
+    });
+    placeSay();
+  }
+  function placeSay() {
+    var box = $("say"), svg = document.querySelector(".who[aria-pressed=true] .face");
+    if (!box || !svg) return;
+    var area = box.parentNode.getBoundingClientRect(), head = svg.getBoundingClientRect(), wide = box.offsetWidth;
+    var middle = head.left + head.width / 2 - area.left;
+    var left = Math.max(0, Math.min(area.width - wide, middle - wide * 0.3));
+    box.style.setProperty("--left", left + "px");
+    box.style.setProperty("--tail-x", (middle - left) + "px");
+    box.style.setProperty("--tail", Math.max(18, head.top - box.getBoundingClientRect().bottom + 2) + "px");
+  }
+  function wireFix() {
+    $("fix-form").addEventListener("change", function (e) { if (e.target.name === "team") { s.team = e.target.value; save(); } });
+    $("note").addEventListener("input", function () { s.note = this.value; save(); });
+    $("other").addEventListener("click", function () { go("choose", ""); });
+    $("fix-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var note = $("note"), text = note.value.trim();
+      $("note-error").textContent = text ? "" : "Write what changed so the customer can read it.";
+      if (!text) { note.setAttribute("aria-invalid", "true"); note.focus(); return; }
+      s.fixed[s.picked] = { team: s.team, note: text };
+      go("reply", "Reply sent. The estimated loss is now about " + CX.money(lossLeft()) + " a year.");
+    });
   }
 
-  /* Change the screen. Where the browser supports it, the report and the note move from one
-     screen to the other, which is the point of the demo. */
-  function show(announce) {
-    var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* The number counts down, because the visitor's own choice changed it. */
+  var shown = null;
+  function paintLoss() {
+    var from = shown, to = lossLeft(), start = performance.now();
+    shown = to;
+    if (from === null || from === to || still.matches) { $("loss").textContent = CX.money(to); return; }
+    (function tick(now) {
+      if (shown !== to) return;
+      var t = Math.min(1, Math.max(0, (now - start) / 700));
+      $("loss").textContent = CX.money(Math.round(from + (to - from) * (1 - Math.pow(1 - t, 3))));
+      if (t < 1) requestAnimationFrame(tick);
+    })(start);
+  }
+
+  /* In the reply the face arrives upset, then smiles. */
+  function cheer() {
+    var svg = document.querySelector(".phone .face");
+    if (svg) svg.classList.add("is-happy", "jump");
+    paintLoss();
+  }
+
+  /* On a phone, the frame in the case page grows with the demo, so nothing scrolls inside it. */
+  function fitFrame() {
+    if (!frame) return;
+    var small = window.innerWidth < 900;
+    document.documentElement.classList.toggle("is-fitted", small);
+    frame.style.height = small ? Math.ceil(document.body.getBoundingClientRect().height) + "px" : "";
+  }
+
+  function go(screen, message) {
+    s.screen = screen; save();
     var update = function () {
       render();
-      window.scrollTo({ top: 0, behavior: "instant" });
-      $("step-title").focus({ preventScroll: true });
-      $("announce").textContent = announce || "";
+      $("title").focus({ preventScroll: true });
+      if (frame) { if (frame.getBoundingClientRect().top < 0) frame.scrollIntoView({ block: "start" }); }
+      else window.scrollTo({ top: 0, behavior: "instant" });
+      if (message) $("announce").textContent = message;
     };
-    if (!document.startViewTransition || still) { update(); return; }
-    /* The browser may skip the animation, for example when the phone is turned. The step still changes. */
-    var move = document.startViewTransition(update), skipped = function () {};
-    move.ready.catch(skipped);
-    move.finished.catch(skipped);
-  }
-  function go(step, announce) { S.set({ step: step }); show(announce); }
-  function restart() {
-    S.reset(); picked = null;
-    if (window.location.hash) window.history.replaceState(null, "", window.location.pathname);
-    show("The demo starts again.");
-  }
-
-  /* ---------- Explore: the full team screen ---------- */
-  var picked = null;
-
-  function reportsFor(id, s) {
-    var list = CX.REPORTS.filter(function (r) { return r.problem === id; });
-    if (id === story.problem && s.step > 1) list = [{ rating: s.rating, daysAgo: 0, channel: "Sent in this demo", text: s.text }].concat(list);
-    return list;
-  }
-  function renderExplore() {
-    var s = S.get();
-    if (!picked) picked = story.problem;
-    $("explore-view").innerHTML =
-      '<div class="window"><div class="explore-grid">' +
-      '<section aria-labelledby="x-list"><h2 id="x-list">Problems by estimated yearly loss</h2><ul class="rows rows--pick" id="x-rows"></ul></section>' +
-      '<section aria-labelledby="x-chart"><h2 id="x-chart">Cost against effort</h2><p class="hint">A bigger circle means more customers affected.</p><div id="chart"></div></section>' +
-      '<section class="x-detail" aria-labelledby="x-name"><h2 id="x-name"></h2><div id="x-answer"></div><ul class="reports" id="x-reports"></ul>' +
-      '<details class="more" id="x-custom"><summary>Change the estimate</summary><p id="x-formula"></p><div class="sliders">' +
-      '<label class="slider">Yearly value per customer <output id="x-value-out" for="x-value"></output><input type="range" id="x-value" min="50" max="600" step="10"></label>' +
-      '<label class="slider">Added chance of leaving <output id="x-leave-out" for="x-leave"></output><input type="range" id="x-leave" min="0" max="50" step="1"></label></div>' +
-      '<button type="button" class="btn btn--line" id="x-reset">Use the original numbers</button></details></section>' +
-      "</div></div>" +
-      '<p class="explore-back"><a class="btn btn--ink" href="#">Back to step ' + s.step + "</a></p>";
-
-    $("x-value").addEventListener("input", slide);
-    $("x-leave").addEventListener("input", slide);
-    $("x-reset").addEventListener("click", function () { var c = Object.assign({}, S.get().custom); delete c[picked]; S.set({ custom: c }); paintExplore(true); });
-    paintExplore(true);
-  }
-  function slide() {
-    var c = Object.assign({}, S.get().custom);
-    c[picked] = { value: Number($("x-value").value), leave: Number($("x-leave").value) / 100 };
-    S.set({ custom: c });
-    paintExplore(false);
-  }
-  function pick(id) {
-    var inChart = document.activeElement && document.activeElement.closest("#chart");
-    picked = id; paintExplore(true);
-    var next = document.querySelector((inChart ? "#chart" : "#x-rows") + ' [data-id="' + id + '"]');
-    if (next) next.focus({ preventScroll: true });
-  }
-  function paintExplore(syncSliders) {
-    var s = S.get(), p = CX.byId(picked), c = s.custom[picked] || p;
-    var fixedId = s.step === 4 ? story.problem : null, fixed = fixedId === picked;
-    var list = byLoss(s.custom), most = Math.max(1, CX.loss(list[0], s.custom[list[0].id]));
-
-    $("x-rows").innerHTML = list.map(function (q) {
-      var loss = CX.loss(q, s.custom[q.id]);
-      return '<li class="row' + (q.id === fixedId ? " is-fixed" : "") + '"><button type="button" class="row-top" data-id="' + q.id + '" aria-pressed="' + (q.id === picked) + '">' +
-        '<span class="row-name"><b>' + esc(q.name) + "</b><small>" + count(q.customers) + " customers affected</small></span>" +
-        (q.id === fixedId ? '<span class="done-tag">' + TICK + "Fixed</span>"
-          : '<span class="row-loss"><b>' + CX.money(loss) + '</b><i style="--w:' + Math.round(loss / most * 100) + '%"></i></span><span class="row-effort">' + CX.effort(q) + " effort</span>") +
-        "</button></li>";
-    }).join("");
-    $("x-rows").querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () { pick(b.getAttribute("data-id")); }); });
-
-    window.CXViz.chart($("chart"), { selected: picked, custom: s.custom, fixed: fixedId, onSelect: pick });
-
-    var reports = reportsFor(picked, s);
-    $("x-name").textContent = p.name + ": " + reports.length + (reports.length === 1 ? " report" : " reports") + (fixed ? ", fixed" : "");
-    $("x-answer").innerHTML = fixed ? '<div class="answer"><b>What changed</b><p>' + esc(s.note) + "</p></div>" : "";
-    $("x-reports").innerHTML = reports.map(function (r) {
-      return "<li><p>“" + esc(r.text) + "”</p><small>" + r.rating + " of 5 · " + esc(r.channel) + (r.daysAgo ? " · " + r.daysAgo + " days ago" : "") + "</small></li>";
-    }).join("");
-
-    $("x-formula").textContent = formula(p, c);
-    $("x-value-out").textContent = "$" + c.value;
-    $("x-leave-out").textContent = percent(c.leave);
-    if (syncSliders) { $("x-value").value = c.value; $("x-leave").value = Math.round(c.leave * 100); }
+    var after = function () { if (s.screen === "reply") cheer(); else paintLoss(); };
+    if (!document.startViewTransition || still.matches) { update(); after(); return; }
+    /* The chosen character moves to its place on the next screen. The browser may skip the
+       animation, for example when the phone is turned. The screen still changes. */
+    var move = document.startViewTransition(update);
+    move.ready.catch(function () {});
+    move.finished.then(after, after);
   }
 
   /* ---------- Start ---------- */
-  $("restart").addEventListener("click", restart);
-  $("end-restart").addEventListener("click", restart);
-  window.addEventListener("hashchange", function () { show(""); });
-  var timer;
-  window.addEventListener("resize", function () {
-    clearTimeout(timer);
-    timer = setTimeout(function () { if (!$("explore-view").hidden) paintExplore(false); }, 120);
-  });
+  $("restart").addEventListener("click", function () { s = fresh(); go("choose", "The demo starts again."); });
+  $("costs-rows").innerHTML = CX.PROBLEMS.map(function (p) {
+    return '<tr><th scope="row">' + esc(p.name) + "</th><td>" + p.customers.toLocaleString("en-US") + "</td><td>$" + p.value + "</td><td>+" + Math.round(p.leave * 100) + "%</td><td>" + CX.money(CX.loss(p)) + "</td></tr>";
+  }).join("");
+  $("open-costs").addEventListener("click", function () { $("costs").showModal(); });
+  $("costs").addEventListener("click", function (e) { if (e.target === this) this.close(); });
+  window.addEventListener("resize", function () { placeSay(); fitFrame(); });
   render();
+  if (s.screen === "reply") cheer(); else paintLoss();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { placeSay(); fitFrame(); });
 })();

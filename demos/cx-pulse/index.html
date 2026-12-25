@@ -3,61 +3,51 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#B4DEFF">
 <title>CX Pulse demo — Laya Abbasova</title>
-<meta name="description" content="Try CX Pulse in four steps: a customer reports a problem, the team fixes it, and the customer sees what changed.">
+<meta name="description" content="Five complaints, one question: which one do you fix first? Choose one, fix it and tell the customer what changed.">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="../../assets/fonts/manrope-variable.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="fonts/familjen-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/styles.css">
 </head>
-<body data-step="1">
-<a class="skip" href="#step-title">Skip to the demo</a>
+<body data-screen="choose">
+<a class="skip" href="#title">Skip to the demo</a>
 <header class="bar">
-  <a class="bar-back" href="../../research-cx-pulse.html"><span aria-hidden="true">←</span> Back to case study</a>
-  <p class="bar-name">CX Pulse demo</p>
-  <ol class="steps" id="steps" aria-label="Demo steps">
-    <li data-side="customer" aria-current="step"><span class="steps-n">1</span> <span class="steps-t">Report</span></li>
-    <li data-side="team"><span class="steps-n">2</span> <span class="steps-t">Decide</span></li>
-    <li data-side="team"><span class="steps-n">3</span> <span class="steps-t">Fix</span></li>
-    <li data-side="customer"><span class="steps-n">4</span> <span class="steps-t">See the result</span></li>
-  </ol>
-  <button type="button" class="bar-restart" id="restart">Start again</button>
+  <a class="bar-back" href="../../research-cx-pulse.html" aria-label="Back to case study"><span aria-hidden="true">←</span> <span class="bar-back-text">Back to case study</span></a>
+  <p class="bar-name">CX Pulse</p>
+  <p class="bar-loss">Losing about <b id="loss">$234k</b> a year</p>
 </header>
 
 <main id="main">
   <div class="intro">
-    <h1 id="step-title" tabindex="-1">A customer reports a problem</h1>
-    <p id="step-text">The form is filled in. Change it or just send it.</p>
+    <h1 id="title" tabindex="-1">Which complaint do you fix first?</h1>
+    <p id="lead">Each face is a complaint. The bigger it is, the more it costs.</p>
   </div>
-
-  <div class="stage" id="stage">
-    <section class="side side--customer" id="side-customer" aria-labelledby="label-customer">
-      <h2 class="side-label" id="label-customer">The customer’s phone</h2>
-      <div class="phone"><div class="phone-screen" id="phone"></div></div>
-    </section>
-    <section class="side side--team" id="side-team" aria-labelledby="label-team">
-      <h2 class="side-label" id="label-team">The team’s screen</h2>
-      <div class="window" id="team"></div>
-    </section>
-  </div>
-
-  <div class="end" id="end" hidden>
-    <a class="btn btn--ink" href="../../research-cx-pulse.html">Read the case study</a>
-    <button type="button" class="btn btn--line" id="end-restart">Start again</button>
-    <a class="btn btn--line" href="#explore">Explore the team screen</a>
-  </div>
-
-  <div class="explore" id="explore-view" hidden></div>
+  <div id="screen" class="screen"></div>
 </main>
 
 <footer class="foot">
-  <p>Orbit Pay is a fictional company. Concept project by Laya Abbasova.</p>
+  <p>Orbit Pay is a fictional company. All numbers are sample data.</p>
+  <button type="button" class="link" id="open-costs">How are the costs estimated?</button>
+  <button type="button" class="link" id="restart" hidden>Start again</button>
 </footer>
 
+<dialog class="costs" id="costs" aria-labelledby="costs-title">
+  <h2 id="costs-title">How the costs are estimated</h2>
+  <p>Customers affected × what each one brings in a year × how much more likely they are to leave. The result is only as good as these numbers.</p>
+  <div class="costs-scroll" tabindex="0" role="region" aria-labelledby="costs-title">
+    <table>
+      <thead><tr><th scope="col">Complaint</th><th scope="col">Customers</th><th scope="col">Yearly value</th><th scope="col">Leaving</th><th scope="col">Loss a year</th></tr></thead>
+      <tbody id="costs-rows"></tbody>
+    </table>
+  </div>
+  <form method="dialog"><button class="btn">Close</button></form>
+</dialog>
+
 <p class="sr-only" id="announce" role="status"></p>
-<noscript><p class="foot">This demo needs JavaScript. <a href="../../research-cx-pulse.html">The case study</a> shows every step as an image.</p></noscript>
+<noscript><p class="foot">This demo needs JavaScript. <a href="../../research-cx-pulse.html">The case study</a> shows the main screens as images.</p></noscript>
 <script src="js/data.js"></script>
-<script src="js/state.js"></script>
-<script src="js/viz.js"></script>
+<script src="js/faces.js"></script>
 <script src="js/demo.js"></script>
 </body>
 </html>

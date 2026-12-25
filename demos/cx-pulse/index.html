@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#B4DEFF">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Laya Abbasova"><meta property="og:url" content="https://layaabbasova-wq.github.io/demos/cx-pulse/index.html"><meta property="og:title" content="CX Pulse demo by Laya Abbasova"><meta property="og:description" content="See which complaint to fix first. Then tell the customer what changed."><meta property="og:image" content="https://layaabbasova-wq.github.io/assets/share/research-cx-pulse.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="CX Pulse. See which complaint to fix first. Then tell the customer what changed."><meta name="twitter:card" content="summary_large_image">
 <title>CX Pulse demo — Laya Abbasova</title>
 <meta name="description" content="CX Pulse shows banks and other large companies what each complaint costs, and tells customers what changed. A concept with a working demo.">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
@@ -40,7 +41,7 @@
     <div class="more">
       <section class="gap" aria-labelledby="gap-title">
         <h2 id="gap-title">Feedback piles up. Decisions don’t.</h2>
-        <p>Reviews live in five tools, nobody can price a complaint, and customers never hear back.</p>
+        <p>Reviews live in separate tools, nobody can price a complaint, and customers never hear back.</p>
         <p class="aside">These are assumptions, not findings. <a href="#research" data-go="research">See how I plan to test them</a></p>
       </section>
       <section class="sides" aria-label="One problem, two sides">
@@ -77,8 +78,8 @@
         <h2>Report a problem</h2>
         <fieldset class="pills"><legend>What is it about?</legend><div id="topics"></div></fieldset>
         <p class="error" id="topic-error" role="alert"></p>
-        <label class="field" for="report">What happened?</label>
-        <textarea id="report" rows="3" maxlength="200" aria-describedby="report-error"></textarea>
+        <div class="field-row"><label class="field" for="report">What happened?</label><small id="report-left"></small></div>
+        <textarea id="report" rows="3" maxlength="200" aria-describedby="report-left report-error"></textarea>
         <p class="error" id="report-error" role="alert"></p>
         <div class="row"><button type="submit" class="btn">Send the report</button></div>
         <p class="done" id="report-done" tabindex="-1" hidden>Report sent. <a href="#workspace" data-go="workspace" data-detail>See it in the workspace</a></p>

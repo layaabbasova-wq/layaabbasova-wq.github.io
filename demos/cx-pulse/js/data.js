@@ -20,7 +20,8 @@
   ];
   var TEAMS = ["Payments", "Onboarding", "Billing", "Support", "Design"];
 
-  /* What customers wrote in the last 30 days: problem, stars out of 5, days ago, channel, text. */
+  /* What customers wrote in the last 30 days: problem, stars out of 5, days ago, channel, text.
+     Emails and chats have no stars. */
   var REVIEWS = [
     ["pay", 1, 2, "App store", "My card failed three times at checkout, then my money was held for two days."],
     ["pay", 2, 3, "Support chat", "The pay button spins forever on the last step. I had to switch to my laptop."],
@@ -38,7 +39,7 @@
     ["support", 3, 11, "Survey", "The agent was kind, but I had to explain everything again."],
     ["alerts", 3, 2, "App store", "I get eight alerts a day about offers. I turned them all off, including the useful ones."],
     ["alerts", 3, 12, "Survey", "Too many offers. Let me choose which alerts I get."]
-  ].map(function (r) { return { problem: r[0], stars: r[1], days: r[2], channel: r[3], text: r[4] }; });
+  ].map(function (r) { return { problem: r[0], stars: /App store|Survey/.test(r[3]) ? r[1] : 0, days: r[2], channel: r[3], text: r[4] }; });
 
   /* Two reports from the demo customer, so the customer view has something to follow. */
   var MINE = [

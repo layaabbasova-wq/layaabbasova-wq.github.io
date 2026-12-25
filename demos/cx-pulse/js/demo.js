@@ -84,9 +84,10 @@
   function paintSay() {
     var p = CX.byId(s.picked), done = s.fixed[p.id];
     $("say").innerHTML = "<p>“" + esc(done ? done.note : p.quote) + '”</p><div class="say-row">' +
-      (done ? "<span>" + esc(done.team) + " team fixed it</span>"
+      (done ? (open().length ? "" : '<button type="button" class="btn" id="again">Start again</button>') + "<span>" + esc(done.team) + " team fixed it</span>"
         : '<button type="button" class="btn" id="fix-this">Fix this ' + (open().length === CX.PROBLEMS.length ? "first" : "next") + "</button><span>" + (pricey(p) ? "Costs a lot, " : "Costs less, ") + effort(p).toLowerCase() + "</span>") + "</div>" + TAIL;
     if (!done) $("fix-this").addEventListener("click", function () { toDetail = true; go("workspace"); });
+    if ($("again")) $("again").addEventListener("click", startAgain);
     place($("say"));
   }
   /* The speech bubble hangs above the chosen character, and its tail reaches the character's head. */
@@ -135,7 +136,7 @@
     var p = CX.byId(s.picked), done = s.fixed[p.id], team = s.team[p.id], marked = choice[p.id] || team || p.team;
     var fromApp = s.reports.filter(function (r) { return r.problem === p.id && !r.review; }).reverse().map(function (r) { return { text: r.text, meta: "Orbit Pay app" + (r.fresh ? ", just now" : "") }; });
     var reviews = fromApp.filter(function (r) { return /just now/.test(r.meta); }).concat(CX.REVIEWS.filter(function (r) { return r.problem === p.id; }).map(function (r) {
-      return { text: r.text, meta: r.channel + ", " + r.stars + " of 5 stars, " + days(r.days) };
+      return { text: r.text, meta: r.channel + (r.stars ? ", " + r.stars + " of 5 stars, " : ", ") + days(r.days) };
     }), fromApp.filter(function (r) { return !/just now/.test(r.meta); }));
     $("detail").innerHTML =
       '<header class="detail-head">' + face(p, !!done, true) + '<div><h2 id="detail-title" tabindex="-1">' + esc(p.name) + '</h2><p class="sum"><b>' + cost(p) + "</b> a year</p><p>" +
@@ -146,7 +147,7 @@
         : !team || changing === p.id ? '<form id="team-form"><fieldset class="pills"><legend>Which team fixes it?</legend><div>' + CX.TEAMS.map(function (t) {
           return '<label><input type="radio" name="team" value="' + t + '"' + (t === marked ? " checked" : "") + "><span>" + t + "</span></label>";
         }).join("") + '</div></fieldset><button type="submit" class="btn" id="give">Give it to ' + marked + "</button></form>"
-        : '<form id="fix-form" novalidate><p class="owner" id="owner" tabindex="-1"><b>' + team + ' team has it.</b> <button type="button" class="link" id="change-team">Change team</button></p><label class="field" for="note">What will you tell the customer?</label><textarea id="note" rows="2" maxlength="90" aria-describedby="note-error">' +
+        : '<form id="fix-form" novalidate><p class="owner" id="owner" tabindex="-1"><b>' + team + ' team has it.</b> <button type="button" class="link" id="change-team">Change team</button></p><div class="field-row"><label class="field" for="note">What will you tell the customer?</label><small id="note-left"></small></div><textarea id="note" rows="2" maxlength="90" aria-describedby="note-left note-error">' +
           esc(s.draft[p.id] == null ? p.note : s.draft[p.id]) + '</textarea><p class="error" id="note-error" role="alert"></p><div class="row"><button type="submit" class="btn">Mark as fixed and reply</button></div></form>');
     $("all-quotes").addEventListener("click", function () {
       var more = this.getAttribute("aria-expanded") !== "true";
@@ -164,6 +165,7 @@
       return;
     }
     $("change-team").addEventListener("click", function () { changing = p.id; paintDetail(); document.querySelector("[name=team]:checked").focus({ preventScroll: true }); });
+    showLeft($("note"));
     $("note").addEventListener("input", function () { s.draft[p.id] = this.value; save(); });
     $("fix-form").addEventListener("submit", function (e) {
       e.preventDefault();
@@ -215,6 +217,15 @@
   /* The face arrives upset, then smiles. */
   function cheer() { var svg = document.querySelector(".phone .face"); if (svg) svg.classList.add("is-happy", "jump"); }
 
+  /* A field that stops taking letters says so: first the limit, then how many are left. */
+  function showLeft(box) {
+    var left = box.maxLength - box.value.length;
+    $(box.id + "-left").textContent = left > 20 ? "Up to " + box.maxLength + " characters" : left ? left + (left === 1 ? " character" : " characters") + " left" : "No characters left";
+    if (!left && document.activeElement === box) $("announce").textContent = "No characters left";
+  }
+  document.addEventListener("input", function (e) { if (e.target.tagName === "TEXTAREA" && e.target.maxLength > 0) showLeft(e.target); });
+  showLeft($("report"));
+
   /* ---------- Customer view ---------- */
   function paintCustomer() {
     $("reports").innerHTML = s.reports.slice().reverse().map(function (r) {
@@ -239,7 +250,7 @@
     delete s.fixed[topic.value];
     s.reports.push({ problem: topic.value, text: text, state: "sent", fresh: true });
     s.picked = topic.value; save();
-    this.reset(); paintCustomer(); paintFoot();
+    this.reset(); showLeft($("report")); paintCustomer(); paintFoot();
     $("report-done").hidden = false; $("report-done").focus();
   });
 
@@ -490,10 +501,11 @@
   $("open-costs").addEventListener("click", function () { paintCosts(); openBox($("costs"), this); });
   $("open-sums").addEventListener("click", function () { openBox($("sums"), this); });
   all("dialog").forEach(function (box) { box.addEventListener("click", function (e) { if (e.target === box) box.close(); }); });
-  $("restart").addEventListener("click", function () {
+  $("restart").addEventListener("click", startAgain);
+  function startAgain() {
     s = fresh(); choice = {}; changing = null; shown = null; $("a-value").value = $("a-leave").value = 100; fill($("a-value")); fill($("a-leave")); $("a-value-out").textContent = $("a-leave-out").textContent = "100%"; $("report-done").hidden = true;
     go("overview", "The demo starts again.");
-  });
+  }
   window.addEventListener("resize", function () { place($("say")); paintClimb(); fitFrame(); });
   if (window.ResizeObserver) new ResizeObserver(fitFrame).observe(document.body);
   var asked = embedded ? null : fromHash();

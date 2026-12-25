@@ -196,7 +196,7 @@
 .footer-bottom .motion-toggle{font:14px/1.5 var(--sans)!important;color:#d6dfcb;min-height:44px}
 .studio-portfolio .modern-footer :is(a,button):focus-visible{outline-color:var(--lime)}
 .studio-portfolio .floating-top .ui-icon{filter:invert(1);width:18px;height:18px;flex-basis:18px}
-.studio-portfolio.footer-in-view .floating-top{visibility:hidden;pointer-events:none}
+.studio-portfolio.footer-in-view .floating-top,.studio-portfolio .floating-top.is-idle{visibility:hidden;pointer-events:none}
 .studio-portfolio .photo-cover:focus-visible{outline:3px solid var(--focus);outline-offset:5px}
 .studio-portfolio .other-work summary>span{min-width:0;overflow-wrap:anywhere}
 .studio-portfolio .other-work summary>b{flex:0 0 auto}

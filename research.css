@@ -548,8 +548,10 @@ body[data-motion="paused"] .research-project .research-cover:is(:hover, :focus-v
 .cx-head h1 { margin: 0; font: 700 clamp(44px, 5vw, 70px)/1.05 var(--display); letter-spacing: -.045em; }
 .cx-line { margin: 8px 0 0; font-size: 21px; line-height: 1.5; }
 /* The demo runs across the whole page. */
-.cx-live { scroll-margin-top: 0; background: #b4deff; }
-.cx-live iframe { display: block; width: 100%; height: clamp(660px, 100svh - 40px, 860px); border: 0; }
+/* The pages keep 90px free above a target. The demo fills the window instead. */
+.cx-live, .cx-live iframe { scroll-margin-top: -90px; }
+.cx-live { background: #b4deff; }
+.cx-live iframe { display: block; width: 100%; height: clamp(720px, 100svh, 860px); border: 0; }
 .cx-status { margin-block: 22px 26px; font-size: 17px; color: var(--muted); }
 .cx-status span { margin-left: 18px; }
 .cx-status strong { color: var(--ink); }

@@ -5,11 +5,15 @@
 :root {
   --sky: #B4DEFF; --mist: #EDF6FE; --mint: #BDF0D6; --ink: #1A1238; --soft: #57506F; --line: #D3D6E4; --white: #fff; --green: #17B26A;
   --butter: #FFE27D; --gold: #FFCC47; --lilac: #DDD2FF;
-  --edge: max(clamp(18px, 3.4vw, 56px), (100vw - 1520px) / 2);
+  /* The same column as the portfolio pages (.wrap in studio.css), so the demo lines up with the case page around it. */
+  --edge: max(44px, (100vw - 1320px) / 2);
   /* One unit of a character. It follows the width, and gives way when the window is low. */
   --k: min((100vw - 2 * var(--edge)) / 986, (100svh - 532px) / 229, 1.6px);
   color-scheme: light;
 }
+@media (max-width: 1100px) { :root { --edge: 32px; } }
+@media (max-width: 850px) { :root { --edge: 22px; } }
+@media (max-width: 540px) { :root { --edge: 18px; } }
 * { box-sizing: border-box; }
 html { background: var(--white); -webkit-text-size-adjust: 100%; }
 body { margin: 0; min-height: 100svh; display: flex; flex-direction: column; background: var(--white); color: var(--ink); font: 500 18px/1.45 Familjen, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
@@ -47,6 +51,8 @@ h1:focus, main:focus, .done:focus { outline: none; }
 .nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
 .nav a[aria-current] { background: var(--ink); color: var(--white); text-decoration: none; }
 .is-embedded .bar-back { display: none; }
+/* In the case page a scrollbar lies over the edge of the demo, so the right side keeps the same line too. */
+.is-embedded { overflow-x: hidden; } .is-embedded body { width: 100vw; }
 main { flex: 1; display: flex; flex-direction: column; }
 .view { flex: 1; }
 .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 26px; padding: 4px var(--edge) 8px; min-height: 52px; background: var(--white); font-size: 16px; color: var(--soft); }
@@ -99,8 +105,10 @@ main { flex: 1; display: flex; flex-direction: column; }
 .side--customer { padding-inline: clamp(24px, 4vw, 64px) var(--edge); background: var(--mint); }
 .side > div { align-self: center; padding-bottom: clamp(40px, 4.4vw, 66px); } .side p { max-width: 26ch; margin: 14px 0 24px; font-size: 20px; line-height: 1.4; }
 .side .face { flex: none; width: clamp(130px, 14.5vw, 220px); height: auto; margin-bottom: -2px; }
+.field-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 16px; }
 .facts { margin: 14px 0 22px; }
-.facts div { display: grid; grid-template-columns: 130px 1fr; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
+.facts :is(a, .link) { display: inline-flex; align-items: center; min-height: 44px; }
+.facts div { display: grid; grid-template-columns: 130px 1fr; align-items: center; gap: 14px; padding: 4px 0; border-top: 1px solid var(--line); }
 .facts dt { font-weight: 700; }
 
 /* Fields */

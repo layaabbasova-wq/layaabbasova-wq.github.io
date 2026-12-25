@@ -15,11 +15,22 @@ if(footer && 'IntersectionObserver' in window){
  footerObserver.observe(footer);
 }
 const progress = document.querySelector('.page-progress>span');
+const topLink = document.querySelector('.floating-top');
+const live = document.querySelector('.cx-live');
+/* "Top" waits until there is something to go back to, and never lies on the live demo. */
+const updateTopLink = () => {
+ if(!topLink) return;
+ const button = topLink.getBoundingClientRect();
+ const demo = live?.getBoundingClientRect();
+ const covers = demo && demo.top < button.bottom && demo.bottom > button.top;
+ topLink.classList.toggle('is-idle',Boolean(covers) || scrollY < innerHeight * .6);
+};
 let scrollFrame;
 const updateProgress = () => {
  cancelAnimationFrame(scrollFrame);
  scrollFrame = requestAnimationFrame(() => {
   const total = document.documentElement.scrollHeight - innerHeight;
+  updateTopLink();
   progress.style.width = (total > 0 ? Math.min(100,scrollY / total * 100) : 0) + '%';
  });
 };

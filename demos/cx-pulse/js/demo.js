@@ -97,6 +97,8 @@
   }
   function placeSays() { place($("say")); place($("study-say")); }
 
+  all("[data-coin]").forEach(function (el) { el.insertAdjacentHTML("beforeend", draw(CX.byId("fees"), el.getAttribute("data-coin") === "happy")); });
+
   /* ---------- Workspace ---------- */
   var toDetail = false;                  // on a phone, "Fix this first" and a sent report skip the list and open the problem itself
   function paintWorkspace() { move(s.picked, "read"); save(); paintRows(); paintMap(); paintDetail(); }
@@ -107,13 +109,14 @@
     if (window.innerWidth < 900) $("detail").scrollIntoView({ behavior: still.matches ? "auto" : "smooth", block: "start" });
   }
   function paintRows() {
+    $("map").hidden = s.sort !== "map"; $("rows").hidden = s.sort === "map";
     var max = Math.max.apply(null, CX.PROBLEMS.map(loss));
     var order = CX.PROBLEMS.slice().sort(function (a, b) {
       return (!!s.fixed[a.id] - !!s.fixed[b.id]) || (s.sort === "easy" ? a.effort - b.effort : 0) || loss(b) - loss(a);
     });
     $("rows").innerHTML = order.map(function (p) {
       var done = s.fixed[p.id], isNew = reportsOf(p.id).some(function (r) { return r.state === "sent"; });
-      var state = done ? done.team + " team fixed it" : s.team[p.id] ? s.team[p.id] + " team has it" : isNew ? "New report" : "Not started";
+      var state = done ? done.team + " team fixed it" : s.team[p.id] ? s.team[p.id] + " team has it" : isNew ? "New report" : "";
       return '<li><button type="button" class="line' + (done ? " is-done" : "") + '" data-id="' + p.id + '" aria-pressed="' + (p.id === s.picked) + '"><span class="line-face">' + draw(p, !!done) + "</span>" +
         '<span class="line-name"><b>' + esc(p.name) + "</b><small>" + effort(p) + '</small></span><span class="line-cost"><b>' + (done ? "Fixed" : cost(p)) + "</b><small" + (isNew ? ' class="is-new"' : "") + ">" + esc(state) +
         '</small></span><span class="line-bar" aria-hidden="true"><i style="width:' + (loss(p) / max * 100).toFixed(1) + '%"></i></span></button></li>';
@@ -139,9 +142,9 @@
     }), fromApp.filter(function (r) { return !/just now/.test(r.meta); }));
     $("detail").innerHTML =
       '<header class="detail-head">' + face(p, !!done, true) + '<div><h2 id="detail-title" tabindex="-1">' + esc(p.name) + '</h2><p class="sum"><b>' + cost(p) + "</b> a year</p><p>" +
-      p.customers.toLocaleString("en-US") + " customers × " + usd(p.value * s.value / 100) + " a year × " + Math.round(p.leave * s.leave) + "% more likely to leave</p></div></header>" +
-      '<div class="quotes-head"><h3>What customers say</h3><button type="button" class="link" id="all-quotes" aria-expanded="false" aria-controls="quotes"' + (reviews.length > 2 ? "" : " hidden") + ">Show all " + reviews.length + '</button></div><ul class="quotes" id="quotes">' +
-      reviews.map(function (r, i) { return "<li" + (i > 1 ? " hidden" : "") + "><q>" + esc(r.text) + "</q><small>" + esc(r.meta) + "</small></li>"; }).join("") + "</ul>" +
+      p.customers.toLocaleString("en-US") + " customers affected</p></div></header>" +
+      '<div class="quotes-head"><h3>What customers say</h3><button type="button" class="link" id="all-quotes" aria-expanded="false" aria-controls="quotes"' + (reviews.length > 1 ? "" : " hidden") + ">Show all " + reviews.length + '</button></div><ul class="quotes" id="quotes">' +
+      reviews.map(function (r, i) { return "<li" + (i > 0 ? " hidden" : "") + "><q>" + esc(r.text) + "</q><small>" + esc(r.meta) + "</small></li>"; }).join("") + "</ul>" +
       (done ? '<div class="closed"><h3>' + esc(done.team) + " team fixed it</h3><p>“" + esc(done.note) + '”</p><div class="row"><a class="btn btn--line" href="#customer" data-go="customer">Open the customer view</a></div></div>'
         : '<form id="fix-form" novalidate><fieldset class="pills"><legend>Which team fixes it?</legend><div>' + CX.TEAMS.map(function (t) {
           return '<label><input type="radio" name="team" value="' + t + '"' + (t === (s.team[p.id] || p.team) ? " checked" : "") + "><span>" + t + "</span></label>";
@@ -150,7 +153,7 @@
     $("all-quotes").addEventListener("click", function () {
       var more = this.getAttribute("aria-expanded") !== "true";
       this.setAttribute("aria-expanded", String(more)); this.textContent = more ? "Show fewer" : "Show all " + reviews.length;
-      all("#quotes li").forEach(function (li, i) { li.hidden = !more && i > 1; });
+      all("#quotes li").forEach(function (li, i) { li.hidden = !more && i > 0; });
     });
     if (done) return;
     $("fix-form").addEventListener("change", function (e) {
@@ -199,7 +202,7 @@
     var p = CX.byId(s.picked), done = s.fixed[p.id];
     $("phone").innerHTML = '<p class="phone-app">Orbit Pay</p><p class="phone-said">You wrote: “' + esc(p.quote) + '”</p><h2 class="phone-note' + (done.note.length > 44 ? " is-long" : "") + '">' + esc(done.note) + "</h2>" +
       '<p class="phone-by">' + esc(done.team) + " team fixed it.</p>" + face(p, still.matches, true);
-    $("reply-lead").textContent = "Everyone who reported this problem now knows what changed. The estimated loss drops from " + CX.money(lossLeft() + loss(p)) + " to " + CX.money(lossLeft()) + " a year.";
+    $("reply-lead").textContent = "The estimated loss drops from " + CX.money(lossLeft() + loss(p)) + " to " + CX.money(lossLeft()) + " a year.";
     $("next").textContent = open().length ? "Fix the next one" : "See all five";
   }
   /* The face arrives upset, then smiles. */
@@ -263,24 +266,24 @@
       $("f-vol").value = el.getAttribute("data-stop"); fill($("f-vol")); paintPlans();
     });
   });
-  /* The plan's price against the time a team saves. The heavier side goes down, and the size of both
+  /* The plan's price against the time a team saves, at $45 an hour when half of the sorting goes away. The heavier side goes down, and the size of both
      follows the dollars. The clock smiles when saved time pays for the plan. */
   function paintBalance() {
-    var fits = plan(), hours = +$("f-hrs").value, rate = +$("f-rate").value, cut = +$("f-cut").value;
-    var saved = hours * 52 / 12 * rate * cut / 100, net = saved - fits.monthly, unit = 22200 / Math.max(saved, fits.monthly);
+    var fits = plan(), hours = +$("f-hrs").value;
+    var saved = hours * 52 / 12 * 45 / 2, net = saved - fits.monthly, unit = 22200 / Math.max(saved, fits.monthly);
     var tilt = 12 * Math.tanh(3 * net / (saved + fits.monthly)), c = Math.sqrt(saved * unit / Math.PI) / 97, w = Math.sqrt(fits.monthly * unit / 13400);
     var stand = function (x, half, tall, k) { return '<g transform="translate(' + (x - half * k).toFixed(1) + " " + (316 - tall * k).toFixed(1) + ") scale(" + k.toFixed(3) + ')">'; };
     $("balance").innerHTML = '<svg viewBox="0 84 640 312"><path d="M320 326l46 66h-92z" fill="#FFCC47" stroke="#FFCC47" stroke-width="10" stroke-linejoin="round"/><g transform="rotate(' + tilt.toFixed(2) + ' 320 326)"><rect x="50" y="316" width="540" height="16" rx="8" fill="#1A1238"/>' +
       stand(160, 75, 160, w) + '<circle cx="75" cy="20" r="15" fill="none" stroke="#1A1238" stroke-width="10"/><path d="M40 36h70a8 8 0 0 1 8 6l28 106a10 10 0 0 1-10 12H14a10 10 0 0 1-10-12L32 42a8 8 0 0 1 8-6z" fill="#1A1238"/><text x="75" y="122" fill="#fff" font-size="68" font-weight="700" text-anchor="middle">$</text></g>' +
       stand(480, 110, 232, c) + window.CXFaces.clock(net >= 0) + "</g></g></svg>";
-    $("f-hrs-out").textContent = hours; $("f-rate-out").textContent = usd(rate); $("f-cut-out").textContent = cut + "%";
+    $("f-hrs-out").textContent = hours; $("f-hrs-unit").textContent = hours === 1 ? "hour" : "hours";
     $("f-name").textContent = fits.name + " plan";
     $("f-cost").textContent = (fits.limit === Infinity ? "from " : "") + usd(fits.monthly) + " a month";
     $("f-saved").textContent = usd(saved) + " a month";
-    put("f-verdict", net >= 0 ? "Yes. The saved time is worth " + usd(net) + " a month more than the plan."
-      : "Not with saved time alone. The plan costs " + usd(-net) + " a month more. The rest has to come from customers who stay because the right problem was fixed.");
+    put("f-verdict", net >= 0 ? "Yes, by " + usd(net) + " a month."
+      : "Not with saved time alone. The plan costs " + usd(-net) + " a month more.");
   }
-  ["f-hrs", "f-rate", "f-cut"].forEach(function (id) { $(id).addEventListener("input", paintBalance); });
+  $("f-hrs").addEventListener("input", paintBalance);
   /* Profit from one Growth customer after some months: $549 a month at an 80% margin, minus $4,500 to
      win them, when 20% of customers leave every year. */
   var KEEP = Math.pow(0.8, 1 / 12);

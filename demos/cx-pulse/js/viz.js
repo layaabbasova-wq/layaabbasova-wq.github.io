@@ -1,4 +1,5 @@
-/* Charts drawn to scale with SVG: the impact x effort matrix and the payback curve. */
+/* The cost-against-effort chart. It is drawn at the width of its container, so its text stays
+   readable on a phone. */
 (function () {
   "use strict";
   var NS = "http://www.w3.org/2000/svg";
@@ -9,100 +10,74 @@
     return n;
   }
 
-  /* Matrix: x = effort to fix (1 low .. 5 high), y = yearly revenue at risk, bubble area = customers affected. */
-  function matrix(host, opts) {
-    opts = opts || {};
-    var themes = window.CX.THEMES.filter(function (t) { return !t.positive; });
-    var a = opts.assume || { value: 1, churn: 1 };
-    var W = 560, H = opts.compact ? 300 : 360, L = 58, R = 18, T = 14, B = 46;
-    var maxRisk = Math.max.apply(null, themes.map(function (t) { return window.CX.risk(t, a); }));
-    var step = 20000, yMax = Math.max(80000, Math.ceil(maxRisk / step) * step);
+  /* opts: selected id, custom estimates by id, fixed id, onSelect(id) */
+  function chart(host, opts) {
+    var CX = window.CX;
+    var W = Math.max(280, Math.round(host.clientWidth)), H = 330, L = 52, R = 10, T = 12, B = 52;
+    var lossOf = function (p) { return CX.loss(p, opts.custom[p.id]); };
+    var top = Math.max.apply(null, CX.PROBLEMS.map(lossOf));
+    var tick = 20000;
+    while (top / tick > 5) tick *= 2;
+    var yMax = Math.max(4 * tick, Math.ceil(top * 1.08 / tick) * tick);
     var xs = function (e) { return L + (e - 0.5) / 5 * (W - L - R); };
     var ys = function (v) { return H - B - v / yMax * (H - B - T); };
-    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, "class": "mx", role: "group", "aria-label": "Priority matrix: yearly revenue at risk against effort to fix" });
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, "class": "chart", role: "group", "aria-label": "Chart: estimated yearly loss against effort to fix" });
 
-    for (var v = 0; v <= yMax; v += step) {
-      svg.appendChild(el("line", { x1: L, x2: W - R, y1: ys(v), y2: ys(v), "class": v === 0 ? "axis" : "grid" }));
-      svg.appendChild(el("text", { x: L - 8, y: ys(v) + 4, "text-anchor": "end" }, window.CX.money(v)));
+    for (var v = 0; v <= yMax; v += tick) {
+      svg.appendChild(el("line", { x1: L, x2: W - R, y1: ys(v), y2: ys(v), "class": v ? "grid" : "axis" }));
+      svg.appendChild(el("text", { x: L - 8, y: ys(v) + 5, "text-anchor": "end" }, CX.money(v)));
     }
-    ["Low", "", "Medium", "", "High"].forEach(function (lab, i) {
-      if (lab) svg.appendChild(el("text", { x: xs(i + 1), y: H - B + 18, "text-anchor": "middle" }, lab));
+    [[1, "Low"], [3, "Medium"], [5, "High"]].forEach(function (t) {
+      svg.appendChild(el("text", { x: xs(t[0]), y: H - B + 20, "text-anchor": "middle" }, t[1]));
     });
-    svg.appendChild(el("text", { x: (L + W - R) / 2, y: H - 6, "text-anchor": "middle" }, "Effort to fix"));
-    var yl = el("text", { x: 14, y: (T + H - B) / 2, "text-anchor": "middle", transform: "rotate(-90 14 " + ((T + H - B) / 2) + ")" }, "Revenue at risk per year");
-    svg.appendChild(yl);
-    svg.appendChild(el("line", { x1: xs(3), x2: xs(3), y1: T, y2: H - B, "class": "mid" }));
-    svg.appendChild(el("line", { x1: L, x2: W - R, y1: ys(yMax / 2), y2: ys(yMax / 2), "class": "mid" }));
-    svg.appendChild(el("text", { x: L + 8, y: T + 14, "class": "quad" }, "Quick wins"));
-    svg.appendChild(el("text", { x: W - R - 8, y: T + 14, "text-anchor": "end", "class": "quad" }, "Big bets"));
-    svg.appendChild(el("text", { x: L + 8, y: H - B - 8, "class": "quad" }, "Fill-ins"));
-    svg.appendChild(el("text", { x: W - R - 8, y: H - B - 8, "text-anchor": "end", "class": "quad" }, "Reconsider"));
+    svg.appendChild(el("text", { x: (L + W - R) / 2, y: H - 8, "text-anchor": "middle" }, "Effort to fix"));
 
-    var maxC = Math.max.apply(null, themes.map(function (t) { return t.customers; }));
-    themes.forEach(function (t) {
-      var cx = xs(t.effort), cy = ys(window.CX.risk(t, a));
-      var r = 9 + 17 * Math.sqrt(t.customers / maxC);
-      var g = el("g", { role: "button", tabindex: opts.onSelect ? "0" : "-1", "data-id": t.id,
-        "aria-label": t.name + ": " + window.CX.money(window.CX.risk(t, a)) + " at risk, " + t.customers + " customers, effort " + t.effort + " of 5" });
-      if (opts.selected === t.id) g.setAttribute("class", "sel");
-      g.appendChild(el("circle", { cx: cx, cy: cy, r: r, "class": "bubble" }));
-      var left = t.effort >= 4;
-      g.appendChild(el("text", { x: left ? cx - r - 6 : cx + r + 6, y: cy + 4, "text-anchor": left ? "end" : "start", "class": "blabel" }, t.short));
-      if (opts.onSelect) {
-        g.addEventListener("click", function () { opts.onSelect(t.id); });
-        g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); opts.onSelect(t.id); } });
-      }
+    var most = Math.max.apply(null, CX.PROBLEMS.map(function (p) { return p.customers; }));
+    var labels = [], taken = [];
+    CX.PROBLEMS.forEach(function (p) {
+      var cx = xs(p.effort), cy = ys(lossOf(p)), r = 8 + 13 * Math.sqrt(p.customers / most);
+      var g = el("g", { role: "button", tabindex: "0", "data-id": p.id, "aria-pressed": String(opts.selected === p.id),
+        "aria-label": p.name + ", " + CX.money(lossOf(p)) + " a year, " + CX.effort(p).toLowerCase() + " effort" });
+      if (opts.fixed === p.id) g.setAttribute("class", "is-fixed");
+      g.appendChild(el("circle", { cx: cx, cy: cy, r: 24, "class": "hit" }));
+      g.appendChild(el("circle", { cx: cx, cy: cy, r: r, "class": "dot" }));
+      var label = g.appendChild(el("text", { "class": "name" }, p.short));
+      labels.push({ node: label, cx: cx, cy: cy, r: r, first: opts.selected === p.id });
+      taken.push({ x: cx - r, y: cy - r, w: 2 * r, h: 2 * r });
+      g.addEventListener("click", function () { opts.onSelect(p.id); });
+      g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); opts.onSelect(p.id); } });
       svg.appendChild(g);
     });
     host.textContent = "";
     host.appendChild(svg);
+
+    /* Put each name in the first free place around its circle, so names never overlap when the
+       estimate moves the circles close together. The selected problem goes first. If a name has no
+       free place on a small screen, it stays hidden until its circle is selected. */
+    var names = [];
+    var overlap = function (c, w, h, t) {
+      var ox = Math.min(c[0] + w + 3, t.x + t.w) - Math.max(c[0] - 3, t.x), oy = Math.min(c[1] + h, t.y + t.h) - Math.max(c[1], t.y);
+      return ox > 0 && oy > 0 ? ox * oy : 0;
+    };
+    labels.sort(function (a, b) { return b.first - a.first; }).forEach(function (l) {
+      var w = l.node.getComputedTextLength(), h = 18, best = null;
+      [0, 14].forEach(function (far) {
+        [[l.cx + l.r + 6, l.cy - 9], [l.cx - w / 2, l.cy + l.r + 3 + far], [l.cx - w / 2, l.cy - l.r - 3 - h - far], [l.cx - l.r - 6 - w, l.cy - 9],
+          [l.cx + l.r - 4, l.cy - l.r - 8 - far], [l.cx - l.r + 4 - w, l.cy - l.r - 8 - far]].forEach(function (c) {
+          if (c[0] < L + 2 || c[0] + w > W - 2 || c[1] < 0 || c[1] + h > H - B + 2) return;
+          var hit = taken.reduce(function (sum, t) { return sum + overlap(c, w, h, t); }, 0);
+          if (!best || hit < best.hit) best = { x: c[0], y: c[1], hit: hit };
+        });
+      });
+      if (!best) best = { x: l.cx - w / 2, y: l.cy - l.r - 3 - h };
+      l.node.setAttribute("x", best.x);
+      l.node.setAttribute("y", best.y + 14);
+      if (names.some(function (t) { return overlap([best.x, best.y], w, h, t) > 0; })) { l.node.setAttribute("visibility", "hidden"); return; }
+      var box = { x: best.x, y: best.y, w: w, h: h };
+      taken.push(box);
+      names.push(box);
+    });
   }
 
-  /* Payback: cumulative gross profit per account minus acquisition cost, with and without churn. */
-  function payback(host, p) {
-    p = p || { arpa: 549, margin: 0.8, cac: 4500, annualChurn: 0.2, months: 24 };
-    var gp = p.arpa * p.margin;
-    var r = Math.pow(1 - p.annualChurn, 1 / 12);
-    function plain(m) { return gp * m - p.cac; }
-    function churn(m) { return gp * (1 - Math.pow(r, m)) / (1 - r) - p.cac; }
-    function cross(f) { for (var m = 0; m <= 60; m += 0.01) if (f(m) >= 0) return m; return null; }
-    var c1 = cross(plain), c2 = cross(churn);
-
-    var W = 640, H = 320, L = 54, R = 120, T = 16, B = 42, M = p.months;
-    var lo = -5000, hi = 7000;
-    var xs = function (m) { return L + m / M * (W - L - R); };
-    var ys = function (v) { return H - B - (v - lo) / (hi - lo) * (H - B - T); };
-    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, "class": "chart-svg", role: "img",
-      "aria-label": "Payback curve. Without churn an account pays back its acquisition cost in about " + c1.toFixed(1) + " months, with 20 percent annual churn in about " + c2.toFixed(1) + " months." });
-    [-5000, 0, 5000].forEach(function (v) {
-      svg.appendChild(el("line", { x1: L, x2: W - R, y1: ys(v), y2: ys(v), "class": v === 0 ? "axis" : "grid" }));
-      svg.appendChild(el("text", { x: L - 8, y: ys(v) + 4, "text-anchor": "end" }, (v < 0 ? "-$" : "$") + Math.abs(v / 1000) + "k"));
-    });
-    [0, 6, 12, 18, 24].forEach(function (m) {
-      svg.appendChild(el("text", { x: xs(m), y: H - B + 18, "text-anchor": "middle" }, String(m)));
-    });
-    svg.appendChild(el("text", { x: (L + W - R) / 2, y: H - 6, "text-anchor": "middle" }, "Months since the account was won"));
-
-    function path(f, cls) {
-      var d = "";
-      for (var m = 0; m <= M; m += 0.5) d += (m === 0 ? "M" : "L") + xs(m).toFixed(1) + " " + ys(f(m)).toFixed(1);
-      var pth = el("path", { d: d, "class": cls + " draw", pathLength: "1" });
-      svg.appendChild(pth);
-      return pth;
-    }
-    var pa = path(plain, "l1"), pb = path(churn, "l2");
-
-    svg.appendChild(el("circle", { cx: xs(c1), cy: ys(0), r: 5, "class": "pt1" }));
-    svg.appendChild(el("circle", { cx: xs(c2), cy: ys(0), r: 5, "class": "pt2" }));
-    svg.appendChild(el("text", { x: xs(c1) - 8, y: ys(0) - 12, "text-anchor": "end", "class": "strong" }, "≈ " + c1.toFixed(1) + " months"));
-    svg.appendChild(el("text", { x: xs(c2) + 4, y: ys(0) + 22, "class": "strong" }, "≈ " + c2.toFixed(1) + " months"));
-    svg.appendChild(el("text", { x: xs(M) + 8, y: ys(plain(M)) + 4, "class": "strong" }, "No churn"));
-    svg.appendChild(el("text", { x: xs(M) + 8, y: ys(churn(M)) + 4, "class": "strong" }, "20% yearly churn"));
-    svg.appendChild(el("text", { x: L + 6, y: ys(-p.cac) - 8 }, "Start: -$" + p.cac.toLocaleString("en-US") + " acquisition cost"));
-    host.textContent = "";
-    host.appendChild(svg);
-    return { paths: [pa, pb], plainMonths: c1, churnMonths: c2 };
-  }
-
-  window.CXViz = { matrix: matrix, payback: payback };
+  window.CXViz = { chart: chart };
 })();

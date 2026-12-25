@@ -537,3 +537,59 @@
 }
 body[data-motion="paused"] .research-cover-art { transition: none; }
 body[data-motion="paused"] .research-cover:is(:hover, :focus-visible) .research-cover-art { transform: none; }
+
+/* ---------- CX Pulse case ---------- */
+.cx-label { margin: 26px 0 12px; font-size: 16px; line-height: 1.6; color: var(--muted); }
+.cx-label strong { margin-right: 14px; color: var(--ink); font-size: 18px; }
+.cx-intro { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 20px 48px; margin-bottom: 32px; }
+.cx-intro .research-lead { margin: 0; max-width: 56ch; }
+.cx-try { display: flex; align-items: center; gap: 16px; }
+.cx-try .link-button { flex: none; }
+.cx-try p { margin: 0; font-size: 16px; color: var(--muted); }
+.cx-cover { margin: 0; }
+.cx-cover img, .cx-steps img { display: block; width: 100%; height: auto; outline: 1px solid #89947d; outline-offset: -1px; border-radius: 12px; }
+.cx-role { margin: 20px 0 0; font-size: 18px; line-height: 1.7; }
+.research-chapter-main .cx-note { margin: 0; color: var(--muted); }
+
+.cx-how { padding-block: 54px; border-bottom: 1px solid var(--line); scroll-margin-top: 60px; }
+.cx-how > h2, .research-cx .research-chapter-label h2 { margin: 0; font-size: clamp(30px, 3.3vw, 46px); line-height: 1.15; letter-spacing: -.045em; }
+/* The widths follow the demo, one third for the customer and two thirds for the team,
+   so both images in a row have the same height. */
+.cx-steps { display: flex; flex-wrap: wrap; gap: 40px 22px; margin: 30px 0 0; padding: 0; list-style: none; }
+.cx-steps li { flex: none; width: calc((100% - 22px) * .3336); }
+.cx-steps li:nth-child(2), .cx-steps li:nth-child(3) { width: calc((100% - 22px) * .6663); }
+.cx-steps h3 { margin: 16px 0 4px; font-size: 22px; line-height: 1.35; letter-spacing: -.025em; }
+.cx-steps p { margin: 0; font-size: 18px; line-height: 1.6; color: var(--muted); }
+
+.cx-list { margin: 0; padding: 0; list-style: none; }
+.cx-list > li { padding-block: 20px; border-top: 1px solid var(--line); }
+.cx-list > li:first-child { padding-top: 0; border-top: 0; }
+.cx-list h3 { margin: 0 0 8px; font-size: 22px; line-height: 1.35; letter-spacing: -.025em; }
+.cx-list p { margin: 0; }
+.cx-list p + p { margin-top: 6px; color: var(--muted); }
+.cx-list dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; margin: 12px 0 0; }
+.cx-list dt { font-size: 14px; line-height: 1.6; font-weight: 650; color: var(--muted); }
+.cx-list dd { margin: 0; font-size: 17px; line-height: 1.6; }
+
+.cx-more { margin-top: 12px; }
+.cx-more .cx-list { padding-top: 16px; }
+.cx-more .cx-list h3 { font-size: 18px; }
+.cx-table { width: 100%; margin-top: 24px; border-collapse: collapse; font-size: 16px; line-height: 1.5; text-align: left; }
+.cx-table caption { margin-bottom: 6px; font-size: 18px; font-weight: 650; text-align: left; }
+.cx-table :is(th, td) { padding: 10px 14px 10px 0; border-top: 1px solid var(--line); vertical-align: top; font-weight: 400; }
+.cx-table thead th { font-size: 14px; color: var(--muted); }
+.cx-table tbody th { font-weight: 650; }
+
+@media (max-width: 1000px) {
+  .cx-intro { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 760px) {
+  .cx-label strong { display: block; }
+  .cx-how { padding-block: 36px; }
+  .cx-steps { gap: 32px; }
+  .cx-steps li:nth-child(n) { width: 100%; }
+  .cx-list dl { grid-template-columns: minmax(0, 1fr); }
+  .cx-table { font-size: 14px; }
+  .cx-table :is(th, td) { padding-right: 8px; }
+}

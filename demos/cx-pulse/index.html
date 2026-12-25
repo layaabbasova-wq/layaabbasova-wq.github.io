@@ -57,19 +57,7 @@
       <div class="total"><p><b id="loss">$234k</b> <span>at risk a year</span></p><button type="button" class="link" id="open-costs">How is this estimated?</button></div>
     </div>
     <div class="work">
-      <div class="work-list">
-        <fieldset class="sort"><legend class="sr-only">Show the problems</legend><div>
-          <label><input type="radio" name="sort" value="cost" checked><span>Highest cost</span></label>
-          <label><input type="radio" name="sort" value="easy"><span>Easiest to fix</span></label>
-          <label><input type="radio" name="sort" value="map"><span>Map</span></label></div></fieldset>
-        <ul class="rows" id="rows"></ul>
-        <div class="map" id="map" hidden>
-          <p>High cost</p>
-          <div class="plot" id="plot"></div>
-          <p class="map-foot"><span>Low effort</span><span>High effort</span></p>
-          <p class="map-tip">Start with what costs a lot and is easy to fix.</p>
-        </div>
-      </div>
+      <div class="rows" id="rows"></div>
       <article class="detail" id="detail" aria-labelledby="detail-title"></article>
     </div>
   </section>
@@ -130,7 +118,7 @@
         <p id="f-verdict" role="status"></p></div>
     </section>
     <section class="climb" aria-labelledby="climb-title">
-      <div class="climb-text"><h2 id="climb-title">One Growth customer could pay back in month 12</h2><p>Drag the coin through two years.</p></div>
+      <div class="climb-text"><h2 id="climb-title">One Growth customer could pay back in month 12</h2><p>Drag the coin left or right to see every month.</p></div>
       <div class="hill" id="hill"><div id="ground" aria-hidden="true"></div><input type="range" id="f-month" min="0" max="24" value="12" aria-label="Months after winning the customer"><div class="climber" id="climber" aria-hidden="true"></div></div>
       <div class="climb-note"><p>Winning a customer costs $4,500. About $439 comes back in month 1, then a little less as some customers leave.</p><button type="button" class="link" id="open-sums">How is this estimated?</button></div>
     </section>
@@ -150,21 +138,13 @@
       <div class="intro"><h1 tabindex="-1">Six studies, none run yet.</h1><p>Choose a study to wake it up and hear its question.</p></div>
       <div class="choose"><div class="say" id="study-say" aria-live="polite"></div><ul class="crowd" id="studies"></ul></div>
     </div>
-    <section class="beliefs" aria-labelledby="hyp-title">
-      <h2 id="hyp-title">Four assumptions to test</h2>
-      <div class="half"><h3>About companies</h3>
-        <article><h4>Teams can’t link complaints to money, so few lead to a decision.</h4><ul class="by" aria-label="Tested by"><li data-study="business">Business interviews</li></ul></article>
-        <article><h4>Banks and other large companies would pay for this.</h4><ul class="by" aria-label="Tested by"><li data-study="survey">Price survey</li><li data-study="business">Business interviews</li></ul></article></div>
-      <div class="half half--customers"><h3>About customers</h3>
-        <article><h4>Customers stop reporting problems because nobody answers.</h4><ul class="by" aria-label="Tested by"><li data-study="survey">Survey</li><li data-study="customers">Customer interviews</li></ul></article>
-        <article><h4>Seeing the status makes people willing to report again.</h4><ul class="by" aria-label="Tested by"><li data-study="survey">Survey</li><li data-study="demo">Demo test</li></ul></article></div>
+    <!-- One assumption at a time. The studies beside it are the ones that will test it. -->
+    <section class="guess" id="guess" aria-labelledby="guess-title">
+      <div class="guess-text"><h2 id="guess-title">Four assumptions these studies will test</h2>
+        <p class="guess-line" id="guess-line" aria-live="polite"></p>
+        <div class="guess-nav"><button type="button" class="step step--back" id="guess-back" aria-label="Previous assumption"></button><button type="button" class="step" id="guess-on" aria-label="Next assumption"></button><p id="guess-count"></p></div></div>
+      <ul class="guess-by" id="guess-by" aria-label="Tested by"></ul>
     </section>
-    <section class="sec" aria-labelledby="value-title"><h2 id="value-title">How value is measured</h2>
-      <div class="venn">
-        <div><h3>For the company</h3><ul><li>Problems that lead to action</li><li>Time from review to decision</li></ul></div>
-        <div><h3>For both</h3><ul><li>Customers who stay</li><li>Customers who recommend the company</li></ul></div>
-        <div><h3>For the customer</h3><ul><li>Reports that get a reply</li><li>Willingness to write again</li></ul></div>
-      </div></section>
   </section>
 
   <!-- Contact -->

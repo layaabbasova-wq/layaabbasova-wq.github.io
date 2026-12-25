@@ -20,7 +20,7 @@
 
   /* ---------- State ---------- */
   function fresh() {
-    return { view: "overview", picked: CX.FIRST, sort: "cost", value: 100, leave: 100, team: {}, draft: {}, fixed: {}, log: [],
+    return { view: "overview", picked: CX.FIRST, value: 100, leave: 100, team: {}, draft: {}, fixed: {}, log: [],
       reports: CX.MINE.map(function (r) { return { problem: r.problem, text: r.text, state: r.state }; }) };
   }
   function whole(s) {
@@ -42,11 +42,10 @@
   function cost(p) { return CX.money(loss(p)); }
   function open() { return CX.PROBLEMS.filter(function (p) { return !s.fixed[p.id]; }); }
   function lossLeft() { return open().reduce(function (sum, p) { return sum + loss(p); }, 0); }
-  function effort(p) { return p.effort < 2 ? "Low effort" : p.effort < 4 ? "Medium effort" : "High effort"; }
-  function costAndEffort(p) {
-    var share = loss(p) / Math.max.apply(null, CX.PROBLEMS.map(loss));
-    return (share > 0.7 ? "High" : share > 0.35 ? "Medium" : "Low") + " cost, " + effort(p).toLowerCase();
-  }
+  function effort(p) { return p.effort < 2 ? "Easy to fix" : p.effort < 4 ? "Takes some work" : "Hard to fix"; }
+  function pricey(p) { return loss(p) > 0.7 * Math.max.apply(null, CX.PROBLEMS.map(loss)); }
+  function quick(p) { return pricey(p) && p.effort < 2; }
+  function ranked() { return open().sort(function (a, b) { return quick(b) - quick(a) || loss(b) - loss(a); }); }
   function reportsOf(id) { return s.reports.filter(function (r) { return r.problem === id && r.state !== "fixed"; }); }
   function move(id, state, extra) {
     reportsOf(id).forEach(function (r) {
@@ -85,7 +84,7 @@
     var p = CX.byId(s.picked), done = s.fixed[p.id];
     $("say").innerHTML = "<p>“" + esc(done ? done.note : p.quote) + '”</p><div class="say-row">' +
       (done ? "<span>" + esc(done.team) + " team fixed it</span>"
-        : '<button type="button" class="btn" id="fix-this">Fix this ' + (open().length === CX.PROBLEMS.length ? "first" : "next") + "</button><span>" + costAndEffort(p) + "</span>") + "</div>" + TAIL;
+        : '<button type="button" class="btn" id="fix-this">Fix this ' + (open().length === CX.PROBLEMS.length ? "first" : "next") + "</button><span>" + (pricey(p) ? "Costs a lot, " : "Costs less, ") + effort(p).toLowerCase() + "</span>") + "</div>" + TAIL;
     if (!done) $("fix-this").addEventListener("click", function () { toDetail = true; go("workspace"); });
     place($("say"));
   }
@@ -108,38 +107,28 @@
   var choice = {}, changing = null;      // the team that is marked but not confirmed yet, and the problem that is moving to another team
   function paintWorkspace() {
     var team = s.team[s.picked];
-    move(s.picked, team ? "assigned" : "read", team ? { team: team } : null); save(); paintRows(); paintMap(); paintDetail();
+    move(s.picked, team ? "assigned" : "read", team ? { team: team } : null); save(); paintRows(); paintDetail();
   }
-  function pick(id, from) {
+  function pick(id) {
     s.picked = id; changing = null; paintWorkspace();
-    document.querySelector(from + '[data-id="' + id + '"]').focus({ preventScroll: true });
+    document.querySelector('.line[data-id="' + id + '"]').focus({ preventScroll: true });
     $("announce").textContent = CX.byId(id).name + " is open.";
     if (window.innerWidth < 900) $("detail").scrollIntoView({ behavior: still.matches ? "auto" : "smooth", block: "start" });
   }
+  /* One list answers "what first?" in words. It starts with a problem that costs a lot and is easy to fix, then goes by cost. */
   function paintRows() {
-    $("map").hidden = s.sort !== "map"; $("rows").hidden = s.sort === "map";
-    var max = Math.max.apply(null, CX.PROBLEMS.map(loss));
-    var order = CX.PROBLEMS.slice().sort(function (a, b) {
-      return (!!s.fixed[a.id] - !!s.fixed[b.id]) || (s.sort === "easy" ? a.effort - b.effort : 0) || loss(b) - loss(a);
-    });
-    $("rows").innerHTML = order.map(function (p) {
+    var max = Math.max.apply(null, CX.PROBLEMS.map(loss)), next = ranked(), first = next[0];
+    var row = function (p) {
       var done = s.fixed[p.id], isNew = reportsOf(p.id).some(function (r) { return r.state === "sent"; });
-      var state = done ? done.team + " team fixed it" : s.team[p.id] ? s.team[p.id] + " team has it" : isNew ? "New report" : "";
+      var state = done ? done.team + " team fixed it" : s.team[p.id] ? s.team[p.id] + " team has it" : isNew ? "New report" : effort(p);
       return '<li><button type="button" class="line' + (done ? " is-done" : "") + '" data-id="' + p.id + '" aria-pressed="' + (p.id === s.picked) + '"><span class="line-face">' + draw(p, !!done) + "</span>" +
-        '<span class="line-name"><b>' + esc(p.name) + "</b><small>" + effort(p) + '</small></span><span class="line-cost"><b>' + (done ? "Fixed" : cost(p)) + "</b><small" + (isNew ? ' class="is-new"' : "") + ">" + esc(state) +
-        '</small></span><span class="line-bar" aria-hidden="true"><i style="width:' + (loss(p) / max * 100).toFixed(1) + '%"></i></span></button></li>';
-    }).join("");
-    all(".line").forEach(function (b) { b.addEventListener("click", function () { pick(b.getAttribute("data-id"), ".line"); }); });
-  }
-  /* The map answers "what first?" at a glance: higher costs more, further right is harder to fix. */
-  function paintMap() {
-    var max = Math.max.apply(null, CX.PROBLEMS.map(loss));
-    $("plot").innerHTML = '<span class="plot-start">Start here</span>' + CX.PROBLEMS.map(function (p) {
-      var done = !!s.fixed[p.id];
-      return '<button type="button" class="dot" data-id="' + p.id + '" aria-pressed="' + (p.id === s.picked) + '" aria-label="' + esc(p.topic) + ", " + cost(p) + " a year, " + effort(p).toLowerCase() + (done ? ", fixed" : "") +
-        '" style="left:' + (13 + (p.effort - 1) * 18.5) + "%;bottom:" + (7 + loss(p) / max * 70).toFixed(1) + '%">' + draw(p, done) + "<span>" + esc(p.topic) + "</span></button>";
-    }).join("");
-    all(".dot").forEach(function (b) { b.addEventListener("click", function () { pick(b.getAttribute("data-id"), ".dot"); }); });
+        '<span class="line-name"><b>' + esc(p.name) + "</b><small" + (isNew ? ' class="is-new"' : "") + ">" + esc(state) + '</small></span><b class="line-cost">' + (done ? "Fixed" : cost(p)) +
+        '</b><span class="line-bar" aria-hidden="true"><i style="width:' + (loss(p) / max * 100).toFixed(1) + '%"></i></span></button></li>';
+    };
+    var group = function (title, why, list) { return list.length ? "<section><h2>" + title + "</h2>" + (why ? "<p>" + why + "</p>" : "") + "<ul>" + list.map(row).join("") + "</ul></section>" : ""; };
+    $("rows").innerHTML = group("Start here", !first ? "" : quick(first) ? "It costs a lot and is easy to fix." : next.length > 1 ? "It costs the most of the ones left." : "It is the last one.", next.slice(0, 1)) +
+      group("Next", "", next.slice(1)) + group("Fixed", "", CX.PROBLEMS.filter(function (p) { return s.fixed[p.id]; }));
+    all(".line").forEach(function (b) { b.addEventListener("click", function () { pick(b.getAttribute("data-id")); }); });
   }
   function days(n) { return n === 1 ? "1 day ago" : n + " days ago"; }
   function paintDetail() {
@@ -331,10 +320,15 @@
       '<rect y="' + zero + '" width="' + W + '" height="' + (H - zero) + '" fill="#1A1238"/>' + road("over", "#fff", "#1A1238") + road("under", "#43366F", "#fff") +
       '<path d="M' + pole + " " + zero + "v-" + high + '" stroke="#1A1238" stroke-width="6" stroke-linecap="round"/><path d="M' + pole + " " + (zero - high) + "h-" + flag + "l12 17-12 17h" + flag + 'z" fill="#17B26A" stroke="#17B26A" stroke-width="4" stroke-linejoin="round"/>' +
       note(pole - 10, zero - high + 23, "Paid back", "#1A1238", "end") + (month > (small ? 5 : 3) ? note(L + band * 0.72, y(-4500) + (small ? 26 : 46), signed(-4500), "#fff", "start") : "") +
-      (month < (small ? 17 : 19) ? note(x(24) - band * 0.7, y(earned(24)) - band * 0.42, signed(earned(24)), "#1A1238", "end") : "") +
+      (month < (small ? 15 : 19) ? note(x(24) - band * 0.7, y(earned(24)) - band * 0.42, signed(earned(24)), "#1A1238", "end") : "") +
       (W < 380 ? [0, 6, 12, 24] : [0, 6, 12, 18, 24]).map(function (n) { return note(n === 24 ? x(n) + band / 2 : n ? x(n) : x(0) - band / 2, H - (small ? 14 : 22), n === 24 ? "24 months" : n || "Start", "#CFC8E2", n === 24 ? "end" : n ? "middle" : "start"); }).join("") + "</svg>";
     var value = earned(month), spent = value < 0, below = spent && month > (small ? 3 : 5), tag, after = "after " + month + (month === 1 ? " month" : " months");
-    $("climber").innerHTML = draw(CX.byId("fees"), !spent) + "<p><b>" + signed(value) + "</b>" + (month ? after : "at the start") + "</p>";
+    /* An arrow is left out where it would leave the screen or cover the flag. */
+    var reach = (small ? 54 : 84) * 0.7 + 12, r = small ? 16 : 23, at = y(value);
+    var onward = month < 24 && x(month) + reach + r < W, before = month > 0 && x(month) - reach - r > 0 &&
+      !(Math.abs(x(month) - reach - pole + flag / 2) < flag / 2 + r && Math.abs(at - zero + high - 17) < 17 + r);
+    var arrow = function (side) { return '<svg class="arrow arrow--' + side + '" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16.5" fill="#1A1238" stroke="#fff" stroke-width="3"/><path d="M15 11l7 7-7 7" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>'; };
+    $("climber").innerHTML = draw(CX.byId("fees"), !spent) + (before ? arrow("back") : "") + (onward ? arrow("on") : "") + "<p><b>" + signed(value) + "</b>" + (month ? after : "at the start") + "</p>";
     tag = $("climber").querySelector("p");
     $("climber").style.left = x(month) + "px"; $("climber").style.top = y(value) + "px";
     $("climber").style.setProperty("--coin", (small ? 54 : 84) + "px");
@@ -346,7 +340,12 @@
     $("f-month").style.left = L - 45 + "px"; $("f-month").style.width = W - 2 * L + 90 + "px";     // the hidden knob is 90px wide and sits on the coin
     $("f-month").setAttribute("aria-valuetext", signed(value) + " " + (month ? after : "at the start"));
   }
-  $("f-month").addEventListener("input", paintClimb);
+  $("f-month").addEventListener("input", function () { $("climber").classList.remove("is-calling"); paintClimb(); });
+  /* The arrows beside the coin move a few times when the hill first comes into view, so it is clear that the coin can be dragged. */
+  if (window.IntersectionObserver) new IntersectionObserver(function (seen, watch) {
+    if (!seen.some(function (x) { return x.isIntersecting; })) return;
+    $("climber").classList.add("is-calling"); watch.disconnect();
+  }, { threshold: 0.6 }).observe($("hill"));
 
   /* ---------- Research ---------- */
   function wake(id, hop) {
@@ -359,11 +358,25 @@
     place($("study-say"));
   }
   $("studies").innerHTML = CX.STUDIES.map(function (t) {
-    return '<li><button type="button" class="who" data-id="' + t.id + '">' + window.CXFaces.study(t.id, false) + '<span class="who-label"><b>' + esc(t.name) + "</b><small>" + esc(t.people) + "</small></span></button></li>";
+    return '<li><button type="button" class="who" data-id="' + t.id + '">' + window.CXFaces.study(t.id, false) + '<span class="who-label"><b>' + esc(t.name) + "</b></span></button></li>";
   }).join("");
   all("#studies .who").forEach(function (b) { b.addEventListener("click", function () { wake(b.getAttribute("data-id"), true); }); });
-  all("[data-study]").forEach(function (el) { el.insertAdjacentHTML("afterbegin", window.CXFaces.study(el.getAttribute("data-study"), false)); });
   wake("customers");
+  /* One assumption fills the screen, with the studies that will test it beside it. */
+  var guess = 0;
+  function paintGuess(step) {
+    guess = (guess + step + CX.GUESSES.length) % CX.GUESSES.length;
+    var g = CX.GUESSES[guess];
+    $("guess").setAttribute("data-side", g.side);
+    $("guess-line").textContent = g.text; $("guess-count").textContent = guess + 1 + " of " + CX.GUESSES.length;
+    $("guess-by").innerHTML = g.by.map(function (id) {
+      var t = CX.STUDIES.filter(function (x) { return x.id === id; })[0];
+      return '<li' + (step ? ' class="jump"' : "") + ">" + window.CXFaces.study(id, true) + "<span>" + esc(t.name) + "</span></li>";
+    }).join("");
+  }
+  $("guess-back").addEventListener("click", function () { paintGuess(-1); });
+  $("guess-on").addEventListener("click", function () { paintGuess(1); });
+  paintGuess(0);
 
   /* ---------- Contact ---------- */
   $("contact-form").addEventListener("submit", function (e) {
@@ -393,7 +406,7 @@
       if (a.getAttribute("data-go") === (s.view === "reply" ? "workspace" : s.view)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
     /* Only one drawing at a time may carry the moving character. */
-    ["crowd", "detail", "plot", "phone"].forEach(function (id) { $(id).innerHTML = ""; });
+    ["crowd", "detail", "phone"].forEach(function (id) { $(id).innerHTML = ""; });
     if (s.view === "overview") paintOverview();
     if (s.view === "workspace") { paintWorkspace(); paintLoss(); }
     if (s.view === "reply") paintReply();
@@ -406,7 +419,7 @@
     paintFoot(); fitFrame();
   }
   function go(view, message, fromHistory) {
-    if (view === "overview" && s.fixed[s.picked] && open().length) s.picked = open().sort(function (a, b) { return loss(b) - loss(a); })[0].id;
+    if (view === "overview" && s.fixed[s.picked] && open().length) s.picked = ranked()[0].id;
     if (view === "reply" && !s.fixed[s.picked]) view = "workspace";
     s.view = view; save(); closeMenu();
     if (!embedded && !fromHistory) try { window.history.pushState({ view: view }, "", "#" + view); } catch (e) { /* opened from a file */ }
@@ -453,11 +466,10 @@
   }
 
   /* ---------- Start ---------- */
-  all("[name=sort]").forEach(function (r) { r.checked = r.value === s.sort; r.addEventListener("change", function () { s.sort = r.value; save(); paintRows(); }); });
   [["a-value", "value"], ["a-leave", "leave"]].forEach(function (x) {
     var input = $(x[0]), show = function () { input.value = s[x[1]]; fill(input); $(x[0] + "-out").textContent = s[x[1]] + "%"; };
     show();
-    input.addEventListener("input", function () { s[x[1]] = +input.value; save(); show(); paintCosts(); paintRows(); paintMap(); paintDetail(); shown = null; paintLoss(); });
+    input.addEventListener("input", function () { s[x[1]] = +input.value; save(); show(); paintCosts(); paintRows(); paintDetail(); shown = null; paintLoss(); });
   });
   function openBox(box, button) {
     var fitted = document.documentElement.classList.contains("is-fitted");
@@ -475,7 +487,6 @@
   all("dialog").forEach(function (box) { box.addEventListener("click", function (e) { if (e.target === box) box.close(); }); });
   $("restart").addEventListener("click", function () {
     s = fresh(); choice = {}; changing = null; shown = null; $("a-value").value = $("a-leave").value = 100; fill($("a-value")); fill($("a-leave")); $("a-value-out").textContent = $("a-leave-out").textContent = "100%"; $("report-done").hidden = true;
-    all("[name=sort]").forEach(function (r) { r.checked = r.value === s.sort; });
     go("overview", "The demo starts again.");
   });
   window.addEventListener("resize", function () { placeSays(); paintClimb(); fitFrame(); });
